@@ -119,7 +119,7 @@ def shape(s: str) -> str:
 
 class Doc:
     def __init__(self, path: Path, lay: Layout):
-        self.c = canvas.Canvas(str(path), pagesize=A4)
+        self.c = canvas.Canvas(str(path), pagesize=A4, invariant=1)
         self.lay = lay
         self.rtl = lay.lang == "ar"
         self.reg, self.bold = f"{lay.font}-Regular", f"{lay.font}-Bold"

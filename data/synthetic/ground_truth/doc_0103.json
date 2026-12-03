@@ -15,7 +15,7 @@
   "errors": [
     {
       "type": "vat_miscalculated",
-      "description": "VAT printed as 197.35 instead of 197.35 (on_gross)"
+      "description": "VAT printed as 197.35 instead of 187.95 (on_gross)"
     }
   ],
   "invoice": {

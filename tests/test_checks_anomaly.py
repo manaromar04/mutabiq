@@ -1,0 +1,55 @@
+"""Tests for Mutabiq's own UAE checks and anomaly detection."""
+from datetime import date, timedelta
+from decimal import Decimal as D
+
+from app.anomaly import History, detect
+from app.validation.uae_checks import CHECKS, run_checks
+from tests.test_validation import sample_invoice
+
+
+def ids(inv, **ctx):
+    return {r.check_id for r in run_checks(inv, ctx)}
+
+
+def test_at_least_15_checks():
+    assert len(CHECKS) >= 15
+
+
+def test_clean_invoice_passes():
+    assert not [r for r in run_checks(sample_invoice(), {"today": date(2026, 12, 1)}) if r.severity == "fatal"]
+
+
+def test_due_before_issue():
+    inv = sample_invoice(due_date=date(2026, 10, 1))
+    assert "UAE-10" in ids(inv)
+
+
+def test_short_trn_message_is_plain():
+    inv = sample_invoice()
+    inv.buyer.trn = "10045678900003"
+    msg = [r.message for r in run_checks(inv) if r.check_id == "UAE-03"][0]
+    assert "14 digits" in msg
+
+
+def test_wrong_vat():
+    assert "UAE-12" in ids(sample_invoice(stated_vat=D("99.00")))
+
+
+def test_duplicate_detected():
+    h = History()
+    inv = sample_invoice()
+    h.add("doc_1", inv)
+    assert any(a.kind == "duplicate" for a in detect(h, inv))
+
+
+def test_unusual_amount_detected():
+    h = History()
+    base = sample_invoice()
+    for i in range(120):
+        inv = sample_invoice(number=f"N{i}", issue_date=base.issue_date + timedelta(days=i))
+        inv.lines[0].quantity = D(3 + (i * 7) % 11)
+        inv.lines[1].quantity = D(1 + (i * 3) % 5)
+        h.add(f"d{i}", inv)
+    big = sample_invoice(number="BIG-1")
+    big.lines[0].quantity = D(300)
+    assert any(a.kind == "unusual_amount" for a in detect(h, big))
