@@ -1,0 +1,63 @@
+{% extends "base.html" %}{% set nav = 'inv' %}{% block title %}{{ t('invoices') }}{% endblock %}
+{% block body %}
+<h1>{{ biz.legal_name }}</h1>
+<p class="sub">TRN {{ biz.trn }} · PINT AE 1.0.4 · {{ t('app_tagline') }}</p>
+<div class="grid stats">
+  <a class="stat" href="/">{{ t('uploaded') }}<b>{{ stats.total }}</b></a>
+  <a class="stat" href="/?status=approved">{{ t('approved') }}<b>{{ stats.approved }}</b></a>
+  <a class="stat" href="/?status=needs_review">{{ t('needs_review') }}<b>{{ stats.needs_review }}</b></a>
+  <div class="stat">{{ t('processing') }}<b id="processing">{{ stats.processing }}</b></div>
+  <a class="stat hl" href="/readiness">{{ t('readiness_score') }}<b>{{ stats.score }}%</b></a>
+</div>
+{% if user.role in ('owner','reviewer','admin') %}
+<div class="card">
+  <form class="drop" method="post" action="/upload" enctype="multipart/form-data">
+    <p>{{ t('upload_hint') }}</p>
+    <input type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx" required>
+    <button type="submit">{{ t('upload') }}</button>
+  </form>
+  <p class="muted" style="margin:12px 0 0">Demo: try a prepared sample invoice. Each one shows a different check. Reading engine: <b>{{ extractor }}</b>.</p>
+  <div class="samples">
+    {% for sid, label in samples %}<form method="post" action="/samples/{{ sid }}"><button type="submit">{{ label }}</button></form>{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% if pending %}
+<div class="card" style="margin-top:16px">
+  <h2>{{ t('processing') }}</h2>
+  <table>{% for d in pending %}<tr><td>{{ d.filename }}</td><td><span class="pill {{ d.status }}">{{ t('failed') if d.status == 'failed' else t('processing') }}</span></td><td class="muted">{{ d.error }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+<div class="filters">
+  <a href="/" class="{{ 'on' if not status }}">All</a>
+  <a href="/?status=needs_review" class="{{ 'on' if status == 'needs_review' }}">{{ t('needs_review') }}</a>
+  <a href="/?status=approved" class="{{ 'on' if status == 'approved' }}">{{ t('approved') }}</a>
+  <a href="/?status=rejected" class="{{ 'on' if status == 'rejected' }}">{{ t('rejected') }}</a>
+  <a href="/export.zip" style="margin-inline-start:auto">{{ t('export_all') }}</a>
+</div>
+<div class="card" style="padding:0;overflow:auto">
+<table>
+  <tr><th>#</th><th>{{ t('invoice_no') }}</th><th>{{ t('customer') }}</th><th>{{ t('date') }}</th><th class="num">{{ t('total') }}</th><th>{{ t('status') }}</th><th></th></tr>
+  {% for r in invoices %}
+  <tr>
+    <td class="muted">{{ r.id }}</td>
+    <td>{{ r.invoice_number }}{% if r.type_code == '381' %} <span class="muted">(credit note)</span>{% endif %}</td>
+    <td>{{ r.buyer_name }}</td><td>{{ r.issue_date }}</td>
+    <td class="num">{{ '{:,.2f}'.format(r.total_incl_vat) }}</td>
+    <td><span class="pill {{ r.status }}">{{ t(r.status) }}</span>
+      {% if flags[r.id][0] %}<span class="muted"> {{ flags[r.id][0] }} error{{ 's' if flags[r.id][0] > 1 }}</span>{% endif %}
+      {% if flags[r.id][1] %}<span class="muted"> · unusual</span>{% endif %}</td>
+    <td><a href="/invoices/{{ r.id }}">{{ t('open') }}</a>{% if r.status == 'approved' %} · <a href="/invoices/{{ r.id }}/xml">XML</a>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">No invoices yet.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){ var n = {{ stats.processing }}; if (!n) return;
+  var timer = setInterval(function(){ fetch('/api/status').then(r=>r.json()).then(function(s){
+    document.getElementById('processing').textContent = s.processing;
+    if (s.processing < n || s.processing === 0) { clearInterval(timer); location.reload(); } }); }, 2500); })();
+</script>
+{% endblock %}

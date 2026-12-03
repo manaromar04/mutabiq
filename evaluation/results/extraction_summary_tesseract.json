@@ -1,0 +1,38 @@
+{
+  "extractor": "tesseract",
+  "documents": 300,
+  "fields_scored": 6457,
+  "field_accuracy_overall": 0.3441,
+  "field_accuracy_digital_pdf_O3": 0.2949,
+  "field_accuracy_scanned_O3": 0.2738,
+  "by_variant": {
+    "pdf": 0.2949,
+    "scan": 0.2702,
+    "photo": 0.2798,
+    "xlsx": 1.0
+  },
+  "by_language": {
+    "en": 0.4609,
+    "ar": 0.1203,
+    "bi": 0.2303
+  },
+  "by_field": {
+    "buyer_name": 0.0833,
+    "buyer_trn": 0.5333,
+    "document_type": 0.9967,
+    "due_date": 0.7957,
+    "invoice_number": 0.36,
+    "issue_date": 0.83,
+    "line_count": 0.0833,
+    "line_total": 0.077,
+    "quantity": 0.077,
+    "seller_name": 0.0833,
+    "seller_trn": 0.7433,
+    "total_excl_vat": 0.7567,
+    "total_incl_vat": 0.7867,
+    "unit_price": 0.077,
+    "vat_amount": 0.7767
+  },
+  "documents_fully_correct": 0.0833,
+  "mean_seconds_per_document": 1.04
+}

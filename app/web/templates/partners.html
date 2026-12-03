@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ t('partners') }}{% endblock %}
+{% block body %}
+<h1>{{ t('partners') }}</h1>
+<p class="sub">Saved from approved invoices. Mutabiq warns when an invoice shows a different TRN for a known customer.</p>
+<div class="card" style="padding:0"><table><tr><th>Name</th><th>TRN</th></tr>
+{% for p in partners %}<tr><td>{{ p.legal_name }}</td><td>{{ p.trn }}</td></tr>{% else %}<tr><td colspan="2" class="muted">None yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

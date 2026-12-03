@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Mutabiq{% endblock %} · Mutabiq</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% if user %}
+<header class="top">
+  <a class="brand" href="/">Mutabiq<span>مطابق</span></a>
+  <nav>
+    <a href="/" class="{{ 'on' if nav == 'inv' }}">{{ t('invoices') }}</a>
+    <a href="/?status=needs_review">{{ t('review_queue') }}</a>
+    <a href="/readiness">{{ t('readiness') }}</a>
+    <a href="/partners">{{ t('partners') }}</a>
+    <a href="/profile">{{ t('profile') }}</a>
+    {% if user.role in ('owner','admin') %}<a href="/audit">{{ t('audit') }}</a>{% endif %}
+  </nav>
+  <div class="who">
+    {% if lang == 'ar' %}<a href="/lang/en">English</a>{% else %}<a href="/lang/ar">العربية</a>{% endif %}
+    <span>{{ user.name }} · {{ user.role }}</span>
+    <a href="/logout">{{ t('logout') }}</a>
+  </div>
+</header>
+{% endif %}
+<main>{% block body %}{% endblock %}</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -9,6 +9,7 @@ We turn every <svrl:failed-assert> into a simple RuleResult.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -59,6 +60,7 @@ def validate_xml(xml: bytes) -> list[RuleResult]:
         tree = etree.fromstring(svrl.encode("utf-8"))
         for fa in tree.iterfind(".//svrl:failed-assert", SVRL_NS):
             text = " ".join("".join(fa.itertext()).split())
+            text = re.sub(r"^\[[^\]]+\]\s*-\s*", "", text)     # drop the "[ibr-007]-" prefix; the id is kept separately
             results.append(RuleResult(
                 rule_id=fa.get("id", ""),
                 severity=(fa.get("flag") or "fatal").lower(),
