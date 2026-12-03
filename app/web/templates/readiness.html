@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}{{ t('readiness') }}{% endblock %}
+{% block body %}
+<h1>{{ t('readiness') }}</h1>
+<p class="sub">How close {{ biz.legal_name }} is to issuing every invoice as valid PINT AE before 1 July 2027.</p>
+<div class="grid stats">
+  <div class="stat hl">{{ t('readiness_score') }}<b>{{ s.score }}%</b></div>
+  <div class="stat">{{ t('approved') }}<b>{{ s.approved }}</b></div>
+  <div class="stat">{{ t('needs_review') }}<b>{{ s.needs_review }}</b></div>
+  <div class="stat">{{ t('rejected') }}<b>{{ s.rejected }}</b></div>
+  <div class="stat">Corrections made<b>{{ fixed }}</b></div>
+</div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  <div class="card bars">
+    <h2>Most common errors</h2>
+    {% set mx = top[0][1] if top else 1 %}
+    {% for rid, n, ex in top %}
+      <div class="row"><div><b>{{ rid }}</b> <span class="muted">{{ ex[:110] }}{{ '…' if ex|length > 110 }}</span><div class="bar"><i style="width:{{ (100*n/mx)|round|int }}%"></i></div></div><div class="num">{{ n }}</div></div>
+    {% else %}<p class="muted">No errors recorded.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h2>{{ t('anomalies') }}</h2>
+    {% if anomalies %}<ul>{% for k, n in anomalies.items() %}<li>{{ 'Duplicate uploads' if k == 'duplicate' else 'Unusually large amounts' }}: <b>{{ n }}</b></li>{% endfor %}</ul>
+    {% else %}<p class="muted">None found.</p>{% endif %}
+    <h2 style="margin-top:18px">What to do next</h2>
+    <ul>
+      <li>Open the <a href="/?status=needs_review">review queue</a> and fix the flagged fields.</li>
+      <li>Keep your <a href="/profile">business profile</a> complete: trade licence and IBAN are required in PINT AE.</li>
+      <li>Appoint an Accredited Service Provider before 31 March 2027 and send it the approved XML files.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

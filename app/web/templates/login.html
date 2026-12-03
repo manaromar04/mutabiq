@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ t('login') }}{% endblock %}
+{% block body %}
+<div class="login">
+  <h1>Mutabiq <span style="color:var(--gold)">مطابق</span></h1>
+  <p class="sub">{{ t('app_tagline') }}</p>
+  <div class="card">
+    {% if error %}<div class="flash bad">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <p><label>{{ t('email') }}<br><input type="email" name="email" required autocomplete="username"></label></p>
+      <p><label>{{ t('password') }}<br><input type="password" name="password" required autocomplete="current-password"></label></p>
+      <button type="submit">{{ t('login') }}</button>
+    </form>
+    {% if demo %}
+    <div class="demo"><b>Demo accounts</b><br>Owner: owner@mutabiq.demo<br>Accountant: reviewer@mutabiq.demo<br>Password: Mutabiq-2026<br>
+    <span class="muted">All companies and invoices in the demo are invented.</span></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+name: Evaluate extraction
+
+# Runs the extraction evaluation with an LLM and commits the results.
+# Needs a repository secret GEMINI_API_KEY (and/or ANTHROPIC_API_KEY).
+on:
+  workflow_dispatch:
+    inputs:
+      llm:
+        description: "Extractor: gemini, claude or tesseract"
+        default: gemini
+      limit:
+        description: "Stratified sample size (0 = all 300 documents)"
+        default: "0"
+      sleep:
+        description: "Seconds between calls (free tier: 6)"
+        default: "6"
+
+permissions:
+  contents: write
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ara poppler-utils
+      - run: pip install -r requirements.txt google-genai anthropic pytesseract
+      - name: Run evaluation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MUTABIQ_CACHE: evaluation/cache
+        run: python -m evaluation.eval_extraction --llm "${{ inputs.llm }}" --limit "${{ inputs.limit }}" --sleep "${{ inputs.sleep }}"
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "mutabiq-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add evaluation/results evaluation/cache
+          git commit -m "Evaluation results: ${{ inputs.llm }} (limit ${{ inputs.limit }})" || echo "nothing to commit"
+          git pull --rebase origin main && git push

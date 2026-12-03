@@ -76,12 +76,12 @@ def features(h: History, inv: Invoice) -> list[float]:
     return [total_dev, q_dev, float(len(inv.lines))]
 
 
-def detect(h: History, inv: Invoice, threshold: float = -0.6) -> list[Anomaly]:
+def detect(h: History, inv: Invoice, threshold: float = -0.6, min_history: int = 15) -> list[Anomaly]:
     out: list[Anomaly] = []
     dup = h.seen.get((inv.seller.trn, _norm_no(inv.number))) or h.fingerprints.get(_fingerprint(inv))
     if dup:
         out.append(Anomaly("duplicate", 1.0, f"This looks like the same invoice as {dup}, which was already uploaded."))
-    if inv.type_code == "380" and len(h.features) >= 20:
+    if inv.type_code == "380" and len(h.features) >= min_history:
         model = IsolationForest(n_estimators=200, random_state=0).fit(np.array(h.features))
         x = features(h, inv)
         score = float(model.score_samples(np.array([x]))[0])   # lower = more unusual (about -0.4 is normal)

@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% block title %}{{ row.invoice_number }}{% endblock %}
+{% macro field(name, label, value, flagkey=None) -%}
+{% set fk = flagkey or name %}{% set c = conf.get(name) %}
+<div class="f {{ 'err' if flagged.get(fk) }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input type="text" id="{{ name }}" name="{{ name }}" value="{{ value if value is not none else '' }}">
+  <span class="conf {{ 'low' if c is not none and c < 0.85 }}">{% if c is not none %}{{ (c*100)|round|int }}%{% endif %}</span>
+  {% for m in flagged.get(fk, []) %}<div class="msg">{{ m }}</div>{% endfor %}
+</div>
+{%- endmacro %}
+{% block body %}
+<p class="muted"><a href="/">&larr; {{ t('invoices') }}</a>{% if next_id %} · <a href="/invoices/{{ next_id }}">Next in review queue &rarr;</a>{% endif %}</p>
+<h1>{{ 'Tax credit note' if inv.type_code == '381' else 'Tax invoice' }} {{ inv.number }} <span class="pill {{ row.status }}" style="vertical-align:middle">{{ t(row.status) }}</span></h1>
+<p class="sub">Read by: {{ row.extractor }} · Uploaded file: {{ row.document.filename if row.document else 'n/a' }}</p>
+{% if msg == 'approved' %}<div class="flash">Approved. The PINT AE file is ready to download.</div>
+{% elif msg == 'blocked' %}<div class="flash bad">Cannot approve yet: fix the errors below first. Mutabiq never releases an invoice that fails a fatal rule.</div>
+{% elif msg == 'valid' %}<div class="flash">Saved and re-checked: no errors left. You can approve it now.</div>
+{% elif msg == 'saved' %}<div class="flash bad">Saved and re-checked. Some errors remain.</div>{% endif %}
+<div class="review">
+  <section class="docview card">
+    <h2>{{ t('original') }}</h2>
+    {% if row.document %}
+      {% if row.document.file_type == 'pdf' %}<iframe src="/documents/{{ row.document.id }}/file#view=FitH" title="Original invoice"></iframe>
+      {% elif row.document.file_type == 'xlsx' %}<div class="sheet"><table>{% for r in sheet %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+      {% else %}<img src="/documents/{{ row.document.id }}/file" alt="Original invoice image">{% endif %}
+    {% endif %}
+  </section>
+  <section>
+    {% if fatal %}
+    <div class="issues bad"><h3>{{ t('issues') }} ({{ fatal|length }})</h3><ul>
+      {% for r in fatal %}<li>{{ r.message }} <span class="rid">{{ r.rule_id }}</span></li>{% endfor %}</ul></div>
+    {% else %}
+    <div class="issues good"><h3>{{ t('no_issues') }}</h3></div>
+    {% endif %}
+    {% if row.anomalies %}
+    <div class="issues warn"><h3>{{ t('anomalies') }}</h3><ul>{% for a in row.anomalies %}<li>{{ a.message }}{% if a.resolved %} <span class="muted">(confirmed by reviewer)</span>{% endif %}</li>{% endfor %}</ul></div>
+    {% endif %}
+    {% if warnings %}
+    <div class="issues warn"><h3>{{ t('warnings') }}</h3><ul>{% for r in warnings %}<li>{{ r.message }} <span class="rid">{{ r.rule_id }}</span></li>{% endfor %}</ul></div>
+    {% endif %}
+    <form class="card" method="post" action="/invoices/{{ row.id }}/save">
+      <h2>{{ t('extracted') }} <span class="muted" style="font-weight:400">· {{ t('confidence') }}</span></h2>
+      {{ field('invoice_number', t('invoice_no'), inv.number) }}
+      {{ field('issue_date', 'Issue date', inv.issue_date) }}
+      {% if inv.type_code == '380' %}{{ field('due_date', 'Due date', inv.due_date) }}{% else %}{{ field('original_invoice_number', 'Corrects invoice', inv.original_invoice_number) }}{% endif %}
+      {{ field('seller_trn', 'Seller TRN', inv.seller.trn) }}
+      {{ field('buyer_name', t('customer'), inv.buyer.legal_name) }}
+      {{ field('buyer_trn', 'Customer TRN', inv.buyer.trn) }}
+      {{ field('total_excl_vat', 'Total excl. VAT', inv.stated_total_excl_vat if inv.stated_total_excl_vat is not none else inv.total_excl_vat) }}
+      {{ field('vat_amount', 'VAT (5%)', inv.stated_vat if inv.stated_vat is not none else inv.total_vat) }}
+      {{ field('total_incl_vat', 'Total incl. VAT', inv.stated_total_incl_vat if inv.stated_total_incl_vat is not none else inv.total_incl_vat) }}
+      <h2 style="margin-top:18px">{{ t('lines') }}</h2>
+      <div style="overflow:auto"><table class="lines">
+        <tr><th>#</th><th>{{ t('description') }}</th><th class="num">{{ t('qty') }}</th><th class="num">{{ t('unit_price') }}</th><th class="num">{{ t('line_total') }}</th></tr>
+        {% for l in inv.lines %}{% set i = loop.index %}
+        <tr class="{{ 'err' if flagged.get('line' ~ i) }}">
+          <td>{{ i }}</td>
+          <td><input type="text" name="line_{{ i }}_description" value="{{ l.description }}"></td>
+          <td><input type="text" name="line_{{ i }}_qty" value="{{ l.quantity }}" size="5"></td>
+          <td><input type="text" name="line_{{ i }}_price" value="{{ l.unit_price }}" size="8"></td>
+          <td><input type="text" name="line_{{ i }}_total" value="{{ l.stated_net if l.stated_net is not none else l.net }}" size="9"></td>
+        </tr>
+        {% for m in flagged.get('line' ~ i, []) %}<tr class="err"><td></td><td colspan="4" style="color:var(--red);font-size:13px">{{ m }}</td></tr>{% endfor %}
+        {% endfor %}
+      </table></div>
+      <p class="muted">Trade licence, bank details and missing due dates are filled from your business profile.</p>
+      <div class="actions">
+        <button type="submit">{{ t('save_recheck') }}</button>
+      </div>
+    </form>
+    <div class="actions">
+      <form method="post" action="/invoices/{{ row.id }}/approve"><button type="submit" {{ 'disabled' if fatal or row.status == 'approved' }}>{{ t('approve') }}</button></form>
+      {% if row.status == 'approved' %}<a class="btn ghost" href="/invoices/{{ row.id }}/xml">{{ t('download_xml') }}</a>{% endif %}
+      {% if row.status != 'rejected' %}<form method="post" action="/invoices/{{ row.id }}/reject"><button class="danger" type="submit">{{ t('reject') }}</button></form>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

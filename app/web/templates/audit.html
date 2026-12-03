@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ t('audit') }}{% endblock %}
+{% block body %}
+<h1>{{ t('audit') }}</h1>
+<p class="sub">Every upload, correction and approval, with who did it and when.</p>
+<div class="card" style="padding:0;overflow:auto"><table><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Item</th><th>Detail</th></tr>
+{% for r in rows %}<tr><td class="muted">{{ r.timestamp.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ names.get(r.user_id, 'System') }}</td><td>{{ r.action }}</td>
+<td>{% if r.entity == 'invoice' %}<a href="/invoices/{{ r.entity_id }}">invoice #{{ r.entity_id }}</a>{% else %}{{ r.entity }} #{{ r.entity_id }}{% endif %}</td><td class="muted">{{ r.detail }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
