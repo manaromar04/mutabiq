@@ -9,7 +9,7 @@
   "errors": [
     {
       "type": "vat_miscalculated",
-      "description": "VAT printed as 73.76 instead of 73.76 (rate10)"
+      "description": "VAT printed as 73.76 instead of 36.88 (rate10)"
     }
   ],
   "invoice": {

@@ -127,6 +127,7 @@ def make_invoice(rng: random.Random, co: Company, buyer: Company, issue: date, c
         k = rng.randint(1, len(src.lines))
         lines = [l.model_copy() for l in src.lines[:k]]
         for l in lines:
+            l.stated_net = None   # the credit note is printed correctly even if the original had a mistake
             l.quantity = Decimal(max(1, int(l.quantity) // 2))
         printed = credit_of["printed"][:k]
         number = f"CN-{co.number_fmt.format(co.next_no).split('-')[-1]}"
@@ -167,12 +168,13 @@ def inject(rng: random.Random, inv: Invoice, kind: str) -> str:
     if kind == "vat_miscalculated":
         how = rng.choice(["rate10", "on_gross", "typo"])
         excl = inv.total_excl_vat
+        correct = inv.total_vat
         vat = {"rate10": excl * Decimal("0.10"), "on_gross": excl * Decimal("1.05") * Decimal("0.05"),
                "typo": inv.total_vat + Decimal(rng.choice([1, 9, 10, 90, 100]))}[how]
         inv.stated_vat = money(vat)
         inv.stated_total_excl_vat = excl
         inv.stated_total_incl_vat = money(excl + inv.stated_vat)
-        return f"VAT printed as {inv.stated_vat} instead of {inv.total_vat} ({how})"
+        return f"VAT printed as {inv.stated_vat} instead of {correct} ({how})"
     if kind == "total_mismatch":
         inv.stated_total_incl_vat = money(inv.total_incl_vat + Decimal(rng.choice([-100, -10, 10, 50, 100])))
         return f"Total incl. VAT printed as {inv.stated_total_incl_vat} instead of {inv.total_incl_vat}"
@@ -236,6 +238,8 @@ def write_xlsx(inv: Invoice, extra: dict, path: Path) -> None:
         ws.cell(r, 5, float(v))
         r += 1
     ws.column_dimensions["B"].width = 42
+    import datetime as _dt
+    wb.properties.created = wb.properties.modified = _dt.datetime(2026, 1, 1)
     wb.save(path)
 
 
@@ -243,7 +247,8 @@ def write_xlsx(inv: Invoice, extra: dict, path: Path) -> None:
 def main(out: Path, seed: int) -> None:
     rng = random.Random(seed)
     if out.exists():
-        shutil.rmtree(out)
+        for sub in ("documents", "ground_truth"):
+            shutil.rmtree(out / sub, ignore_errors=True)
     (out / "documents").mkdir(parents=True)
     (out / "ground_truth").mkdir()
 

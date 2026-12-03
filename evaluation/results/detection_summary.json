@@ -1,0 +1,72 @@
+{
+  "documents": 312,
+  "planted_errors": 83,
+  "official_rules_only": {
+    "tp": 54,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "official_rules_on_all_rule_errors": {
+    "tp": 54,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.871
+  },
+  "uae_checks_on_all_rule_errors": {
+    "tp": 62,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "validation_combined_O4": {
+    "tp": 62,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "duplicate_detector": {
+    "tp": 12,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "unusual_amount_detector": {
+    "tp": 6,
+    "fp": 2,
+    "fn": 3,
+    "precision": 0.75,
+    "recall": 0.667
+  },
+  "anomaly_combined_O5": {
+    "tp": 18,
+    "fp": 2,
+    "fn": 3,
+    "precision": 0.9,
+    "recall": 0.857
+  },
+  "all_errors_any_component": {
+    "tp": 80,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.988,
+    "recall": 0.964
+  },
+  "caught_by_type": {
+    "buyer_trn_short": "9/9",
+    "vat_miscalculated": "9/9",
+    "line_total_wrong": "9/9",
+    "buyer_trn_missing": "9/9",
+    "due_before_issue": "8/8",
+    "buyer_trn_bad_format": "9/9",
+    "total_mismatch": "9/9",
+    "unusual_amount": "6/9",
+    "duplicate_invoice": "12/12"
+  },
+  "clean_documents_flagged": 1
+}

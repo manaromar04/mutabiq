@@ -1,6 +1,6 @@
 doc_id,error_type,expected_detector,description
 doc_0003,buyer_trn_short,official_rules,Buyer TRN printed with 14 digits (15898319489303)
-doc_0005,vat_miscalculated,official_rules,VAT printed as 25.81 instead of 25.81 (typo)
+doc_0005,vat_miscalculated,official_rules,VAT printed as 25.81 instead of 16.81 (typo)
 doc_0011,line_total_wrong,official_rules,Line 'Laptop 14 inch' total printed as 53412.56 instead of 53392.56
 doc_0016,line_total_wrong,official_rules,Line 'Frozen chicken 10 kg' total printed as 587.42 instead of 597.42
 doc_0019,line_total_wrong,official_rules,Line 'Car battery 70 Ah' total printed as 4762.00 instead of 4772.00
@@ -12,17 +12,17 @@ doc_0036,due_before_issue,uae_checks,Due date 2026-03-18 is before issue date 20
 doc_0040,due_before_issue,uae_checks,Due date 2026-05-08 is before issue date 2026-05-17
 doc_0048,buyer_trn_short,official_rules,Buyer TRN printed with 14 digits (17951117442503)
 doc_0049,buyer_trn_bad_format,official_rules,Buyer TRN does not end in 03 (183755559747530)
-doc_0056,vat_miscalculated,official_rules,VAT printed as 129.95 instead of 129.95 (typo)
+doc_0056,vat_miscalculated,official_rules,VAT printed as 129.95 instead of 39.95 (typo)
 doc_0057,buyer_trn_bad_format,official_rules,Buyer TRN does not end in 03 (141621052185407)
-doc_0063,vat_miscalculated,official_rules,VAT printed as 67.42 instead of 67.42 (typo)
+doc_0063,vat_miscalculated,official_rules,VAT printed as 67.42 instead of 57.42 (typo)
 doc_0075,buyer_trn_missing,official_rules,Buyer TRN not printed
 doc_0077,total_mismatch,official_rules,Total incl. VAT printed as 1369.33 instead of 1319.33
 doc_0081,buyer_trn_bad_format,official_rules,Buyer TRN does not end in 03 (129932157116407)
 doc_0084,total_mismatch,official_rules,Total incl. VAT printed as 13322.49 instead of 13422.49
-doc_0086,vat_miscalculated,official_rules,VAT printed as 294.82 instead of 294.82 (rate10)
+doc_0086,vat_miscalculated,official_rules,VAT printed as 294.82 instead of 147.41 (rate10)
 doc_0087,line_total_wrong,official_rules,Line 'رسوم توصيل' total printed as 8007.00 instead of 7997.00
-doc_0096,vat_miscalculated,official_rules,VAT printed as 1168.35 instead of 1168.35 (typo)
-doc_0103,vat_miscalculated,official_rules,VAT printed as 197.35 instead of 197.35 (on_gross)
+doc_0096,vat_miscalculated,official_rules,VAT printed as 1168.35 instead of 1068.35 (typo)
+doc_0103,vat_miscalculated,official_rules,VAT printed as 197.35 instead of 187.95 (on_gross)
 doc_0105,buyer_trn_short,official_rules,Buyer TRN printed with 14 digits (12835769985403)
 doc_0112,buyer_trn_short,official_rules,Buyer TRN printed with 14 digits (17354864906103)
 doc_0119,buyer_trn_short,official_rules,Buyer TRN printed with 14 digits (14692566636303)
@@ -52,14 +52,14 @@ doc_0199,buyer_trn_bad_format,official_rules,Buyer TRN does not end in 03 (18375
 doc_0207,total_mismatch,official_rules,Total incl. VAT printed as 2929.98 instead of 2879.98
 doc_0214,unusual_amount,anomaly_detection,Quantity of 'Catering service per person' inflated to 750
 doc_0225,line_total_wrong,official_rules,Line 'Catering service per person' total printed as 1433.50 instead of 1443.50
-doc_0226,vat_miscalculated,official_rules,VAT printed as 85.25 instead of 85.25 (on_gross)
-doc_0236,vat_miscalculated,official_rules,VAT printed as 73.76 instead of 73.76 (rate10)
+doc_0226,vat_miscalculated,official_rules,VAT printed as 85.25 instead of 81.19 (on_gross)
+doc_0236,vat_miscalculated,official_rules,VAT printed as 73.76 instead of 36.88 (rate10)
 doc_0244,unusual_amount,anomaly_detection,Quantity of 'Laptop 14 inch' inflated to 750
 doc_0245,line_total_wrong,official_rules,Line 'Consultancy' total printed as 798.09 instead of 778.09
 doc_0250,buyer_trn_short,official_rules,Buyer TRN printed with 14 digits (11306681792203)
 doc_0252,unusual_amount,anomaly_detection,Quantity of 'AC maintenance visit' inflated to 750
 doc_0256,line_total_wrong,official_rules,Line 'LED panel light 60x60' total printed as 2171.80 instead of 2221.80
-doc_0257,vat_miscalculated,official_rules,VAT printed as 3417.21 instead of 3417.21 (rate10)
+doc_0257,vat_miscalculated,official_rules,VAT printed as 3417.21 instead of 1708.60 (rate10)
 doc_0258,buyer_trn_short,official_rules,Buyer TRN printed with 14 digits (18202582201803)
 doc_0263,buyer_trn_bad_format,official_rules,Buyer TRN does not end in 03 (167534789713300)
 doc_0266,unusual_amount,anomaly_detection,Quantity of 'AC maintenance visit' inflated to 150

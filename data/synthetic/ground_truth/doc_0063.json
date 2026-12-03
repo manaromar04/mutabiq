@@ -15,7 +15,7 @@
   "errors": [
     {
       "type": "vat_miscalculated",
-      "description": "VAT printed as 67.42 instead of 67.42 (typo)"
+      "description": "VAT printed as 67.42 instead of 57.42 (typo)"
     }
   ],
   "invoice": {
