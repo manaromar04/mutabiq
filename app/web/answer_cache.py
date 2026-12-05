@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 
 from app.extraction.extractors import CACHE
 
@@ -38,15 +39,25 @@ def warm_samples():
     def work():
         from app.extraction.extractors import GeminiExtractor, is_cached
         from app.web.seed import SAMPLES, sample_path
-        ex = GeminiExtractor()
+        ex = GeminiExtractor(retries=1)
         for doc_id, _ in SAMPLES:
             p = sample_path(doc_id)
-            if p.suffix.lower() in (".pdf", ".jpg", ".jpeg", ".png") and not is_cached(ex, p):
+            if p.suffix.lower() not in (".pdf", ".jpg", ".jpeg", ".png"):
+                continue
+            for attempt in range(8):                 # the free tier allows only a few requests per minute
+                if is_cached(ex, p):
+                    break
                 try:
                     ex.extract(p)
                     print(f"[answer-cache] warmed {doc_id} with {ex.name}", flush=True)
                 except Exception as e:  # noqa: BLE001
-                    print(f"[answer-cache] could not warm {doc_id}: {str(e)[:200]}", flush=True)
+                    msg = str(e)
+                    print(f"[answer-cache] could not warm {doc_id} yet: {msg[:120]}", flush=True)
+                    if "PerDay" in msg or "404" in msg:
+                        break
+                    time.sleep(35)
+            save()
+            time.sleep(15)
         save()
     threading.Thread(target=work, daemon=True).start()
 
