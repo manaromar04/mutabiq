@@ -11,8 +11,9 @@
     "photo": 0.2798,
     "xlsx": 1.0
   },
+  "field_accuracy_pdf_and_images": 0.2862,
   "by_language": {
-    "en": 0.4609,
+    "en": 0.372,
     "ar": 0.1203,
     "bi": 0.2303
   },

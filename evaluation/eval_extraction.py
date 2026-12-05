@@ -136,11 +136,17 @@ def main():
         "field_accuracy_digital_pdf_O3": acc(lambda r: r["variant"] == "pdf"),
         "field_accuracy_scanned_O3": acc(lambda r: r["variant"] in ("scan", "photo")),
         "by_variant": {v: acc(lambda r, v=v: r["variant"] == v) for v in ("pdf", "scan", "photo", "xlsx")},
-        "by_language": {v: acc(lambda r, v=v: r["language"] == v) for v in ("en", "ar", "bi")},
+        "field_accuracy_pdf_and_images": acc(lambda r: r["variant"] != "xlsx"),
+        # spreadsheets are read directly, so they are left out of the language comparison
+        "by_language": {v: acc(lambda r, v=v: r["language"] == v and r["variant"] != "xlsx") for v in ("en", "ar", "bi")},
         "by_field": {f: acc(lambda r, f=f: r["field_group"] == f) for f in sorted({r["field_group"] for r in rows})},
         "documents_fully_correct": round(sum(all(v) for v in docs.values()) / len(docs), 4),
         "mean_seconds_per_document": round(sum(timings) / len(timings), 2),
     }
+    prev = OUT / f"extraction_summary_{tag}.json"
+    if summary["mean_seconds_per_document"] < 0.05 and prev.exists():
+        # every answer came from the cache, so this run did not time the extractor; keep the first run's timing
+        summary["mean_seconds_per_document"] = json.loads(prev.read_text())["mean_seconds_per_document"] or summary["mean_seconds_per_document"]
     (OUT / f"extraction_summary_{tag}.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 

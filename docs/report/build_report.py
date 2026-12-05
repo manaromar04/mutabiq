@@ -1,0 +1,268 @@
+"""Builds the final report: the Phase One submission plus Chapters Five to Eight, new references and appendices.
+
+    python docs/report/build_report.py <phase1.docx> <output.docx>
+
+Run from the repository root. Text lives in docs/report/content.py; numbers that come from the evaluation
+(performance, code size, test date) are read from evaluation/results and the source tree when the report is built.
+"""
+from __future__ import annotations
+
+import copy
+import datetime
+import json
+import re
+import sys
+from pathlib import Path
+
+from docx import Document
+from docx.oxml import parse_xml
+from docx.oxml.ns import qn
+from docx.shared import Inches
+
+sys.path.insert(0, str(Path(__file__).parent))
+import content as C  # noqa: E402
+
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+FONT = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/>'
+FIRST_FIGURE, FIRST_TABLE = 13, 12
+
+
+def esc(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def runs(text, size=24, bold=False):
+    """Text with **bold** and [[placeholder]] markup to w:r elements."""
+    out = []
+    for part in re.split(r"(\*\*.+?\*\*|\[\[.+?\]\])", text):
+        if not part:
+            continue
+        b, hl = bold, ""
+        if part.startswith("**"):
+            part, b = part[2:-2], True
+        elif part.startswith("[["):
+            part, hl = "[" + part[2:-2] + "]", '<w:highlight w:val="yellow"/>'
+        rpr = f'{FONT}{"<w:b/>" if b else ""}<w:color w:val="000000"/>{hl}<w:sz w:val="{size}"/><w:szCs w:val="{size}"/>'
+        out.append(f'<w:r><w:rPr>{rpr}</w:rPr><w:t xml:space="preserve">{esc(part)}</w:t></w:r>')
+    return "".join(out)
+
+
+def para(text, jc="both", after=160, size=24):
+    return parse_xml(f'<w:p {W}><w:pPr><w:spacing w:after="{after}" w:before="0" w:line="276" w:lineRule="auto"/>'
+                     f'<w:jc w:val="{jc}"/></w:pPr>{runs(text, size)}</w:p>')
+
+
+def heading(text, level):
+    size, before, after = (28, 240, 120) if level == 1 else (24, 120, 80)
+    return parse_xml(f'<w:p {W}><w:pPr><w:keepNext/><w:spacing w:after="{after}" w:before="{before}" w:line="276" '
+                     f'w:lineRule="auto"/><w:jc w:val="left"/><w:outlineLvl w:val="{level}"/></w:pPr>'
+                     f'{runs(text, size, bold=True)}</w:p>')
+
+
+def chapter(text):
+    return parse_xml(f'<w:p {W}><w:pPr><w:pStyle w:val="Abd"/><w:pageBreakBefore/><w:jc w:val="center"/></w:pPr>'
+                     f'<w:r><w:t xml:space="preserve">{esc(text)}</w:t></w:r></w:p>')
+
+
+def bullet(label, text, num_id):
+    return parse_xml(f'<w:p {W}><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="{num_id}"/></w:numPr>'
+                     f'<w:spacing w:after="80" w:before="0" w:line="276" w:lineRule="auto"/><w:ind w:left="576" w:hanging="360"/>'
+                     f'<w:jc w:val="both"/></w:pPr>{runs("**" + label + "**" + text)}</w:p>')
+
+
+def caption(kind, number, text, above):
+    rpr = f'<w:rPr>{FONT}<w:b/><w:i w:val="0"/><w:color w:val="000000"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>'
+    spacing = '<w:keepNext/><w:spacing w:after="80" w:before="160"' if above else '<w:spacing w:after="200" w:before="80"'
+    return parse_xml(
+        f'<w:p {W}><w:pPr><w:pStyle w:val="Caption"/>{spacing} w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>'
+        f'<w:r>{rpr}<w:t xml:space="preserve">{kind} </w:t></w:r>'
+        f'<w:r>{rpr}<w:fldChar w:fldCharType="begin"/></w:r>'
+        f'<w:r>{rpr}<w:instrText xml:space="preserve"> SEQ {kind} \\* ARABIC </w:instrText></w:r>'
+        f'<w:r>{rpr}<w:fldChar w:fldCharType="separate"/></w:r>'
+        f'<w:r>{rpr}<w:t>{number}</w:t></w:r>'
+        f'<w:r>{rpr}<w:fldChar w:fldCharType="end"/></w:r>'
+        f'<w:r>{rpr}<w:t xml:space="preserve">: {esc(text)}</w:t></w:r></w:p>')
+
+
+def cell(text, width, header=False):
+    shade = '<w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/>' if header else ""
+    return (f'<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="{width}"/>{shade}</w:tcPr><w:p><w:pPr>'
+            f'<w:spacing w:after="0" w:before="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr>'
+            f'{runs(text, 20, bold=header)}</w:p></w:tc>')
+
+
+def table(headers, rows, widths_in):
+    widths = [int(w * 1440) for w in widths_in]
+    border = "".join(f'<w:{b} w:val="single" w:sz="4" w:color="808080"/>' for b in ("top", "left", "bottom", "right", "insideH", "insideV"))
+    xml = (f'<w:tbl {W}><w:tblPr><w:tblW w:type="auto" w:w="0"/><w:jc w:val="center"/><w:tblBorders>{border}</w:tblBorders>'
+           f'<w:tblLayout w:type="fixed"/><w:tblLook w:firstColumn="1" w:firstRow="1" w:lastColumn="0" w:lastRow="0" '
+           f'w:noHBand="0" w:noVBand="1" w:val="04A0"/></w:tblPr><w:tblGrid>'
+           + "".join(f'<w:gridCol w:w="{w}"/>' for w in widths) + '</w:tblGrid>'
+           + '<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' + "".join(cell(h, w, True) for h, w in zip(headers, widths)) + '</w:tr>'
+           + "".join('<w:tr><w:trPr><w:cantSplit/></w:trPr>' + "".join(cell(str(c), w) for c, w in zip(r, widths)) + '</w:tr>'
+                     for r in rows)
+           + '</w:tbl>')
+    return parse_xml(xml)
+
+
+def spacer():
+    return parse_xml(f'<w:p {W}><w:pPr><w:spacing w:after="120" w:before="0"/></w:pPr></w:p>')
+
+
+# ------------------------------------------------------------------ numbers from the project
+def project_values() -> dict:
+    perf = json.loads(Path("evaluation/results/performance.json").read_text())
+    ocr = json.loads(Path("evaluation/results/extraction_summary_tesseract.json").read_text())
+
+    def lines(*globs):
+        return sum(len(p.read_text(encoding="utf-8").splitlines()) for g in globs for p in Path(".").glob(g))
+
+    v = {"core": lines("app/*.py", "app/mapping/*.py"), "extraction": lines("app/extraction/*.py"),
+         "validation": lines("app/validation/*.py"), "web": lines("app/web/*.py"), "generator": lines("data_generator/*.py"),
+         "evaluation": lines("evaluation/*.py"), "tests": lines("tests/*.py"),
+         "ocr_ms": f'{ocr["mean_seconds_per_document"] * 1000:.0f}',
+         "test_date": datetime.date.today().strftime("%B %-d, %Y")}
+    for key, name in (("xlsx", "spreadsheet_read"), ("map", "xml_mapping"), ("val", "official_validation"),
+                      ("uae", "uae_checks"), ("an", "anomaly_detection")):
+        for stat in ("mean", "p95", "max"):
+            v[f"{key}_{stat}"] = f'{perf[name][stat + "_ms"]:.1f}'
+    return v
+
+
+def fill(text, values, labels):
+    for k, val in values.items():
+        text = text.replace("{" + k + "}", str(val))
+    return re.sub(r"\{(fig|tab):(\w+)\}", lambda m: ("Figure " if m.group(1) == "fig" else "Table ") + str(labels[m.group(0)[1:-1]]), text)
+
+
+def number_labels(blocks):
+    labels, f, t = {}, FIRST_FIGURE, FIRST_TABLE
+    for b in blocks:
+        if b[0] == "fig":
+            labels[f"fig:{b[4]}"] = f
+            f += 1
+        elif b[0].startswith("table"):
+            labels[f"tab:{b[0].split(':')[1]}" if ":" in b[0] else f"tab:_{t}"] = t
+            t += 1
+    return labels
+
+
+# ------------------------------------------------------------------ build
+def render(doc, blocks, values, labels, bullet_num, test_lines):
+    """Turns blocks into document elements (in order)."""
+    els, f, t = [], FIRST_FIGURE, FIRST_TABLE
+    for b in blocks:
+        kind = b[0]
+        if kind == "chapter":
+            els.append(chapter(b[1]))
+        elif kind in ("h2", "h3"):
+            els.append(heading(fill(b[1], values, labels), 1 if kind == "h2" else 2))
+        elif kind == "p":
+            els.append(para(fill(b[1], values, labels)))
+        elif kind == "bullets":
+            els += [bullet(fill(lbl, values, labels), fill(txt, values, labels), bullet_num) for lbl, txt in b[1]]
+            els[-1].find(qn("w:pPr")).find(qn("w:spacing")).set(qn("w:after"), "160")
+        elif kind == "fig":
+            _, path, width, cap, _key = b
+            tmp = doc.add_paragraph()           # let python-docx embed the image, then move the paragraph
+            tmp.add_run().add_picture(path, width=Inches(width))
+            p = tmp._p
+            p.getparent().remove(p)
+            p.insert(0, parse_xml(f'<w:pPr {W}><w:keepNext/><w:spacing w:after="0" w:before="120" w:line="240" '
+                                  f'w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>'))
+            els += [p, caption("Figure", f, cap, above=False)]
+            f += 1
+        elif kind.startswith("table"):
+            _, cap, headers, rows, widths = b
+            rows = [[fill(str(c), values, labels) for c in r] for r in rows]
+            els += [caption("Table", t, cap, above=True), table(headers, rows, widths), spacer()]
+            t += 1
+        elif kind == "testlist":
+            for line in test_lines:
+                els.append(para(line, jc="left", after=0, size=18))
+    return els
+
+
+def main(src, out):
+    doc = Document(src)
+    body = doc.element.body
+    P = doc.paragraphs
+    find = lambda start: next(p for p in P if p.text.startswith(start))  # noqa: E731
+    values = project_values()
+
+    # abstract and acknowledgement
+    ab = find("From 1 July 2027, UAE businesses")
+    ab._p.addnext(para(C.ABSTRACT))
+    ab._p.getparent().remove(ab._p)
+    ack = find("Disclosure of generative AI use")
+    ack._p.addnext(para(C.ACK_AI))
+    ack._p.getparent().remove(ack._p)
+
+    # list of abbreviations: add new terms in alphabetical order
+    new_abbr = ["CSV: Comma-Separated Values.", "HS: Harmonized System (goods classification code).",
+                "HTTPS: Hypertext Transfer Protocol Secure.", "IBAN: International Bank Account Number.",
+                "JSON: JavaScript Object Notation.", "ORM: Object-Relational Mapping.",
+                "OWASP: Open Worldwide Application Security Project.", "SaaS: Software as a Service.",
+                "SQL: Structured Query Language.", "TLS: Transport Layer Security."]
+    abbr = [p for p in P if re.match(r"^[A-Za-z ]{2,10}: [A-Z]", p.text) and p.text.endswith(".") and len(p.text) < 90]
+    abbr = [p for p in abbr if P.index(p) < P.index(find("Table of Contents"))]
+    for item in new_abbr:
+        after = None
+        for p in abbr:
+            if p.text.split(":")[0].upper() < item.split(":")[0].upper():
+                after = p
+        el = copy.deepcopy(after._p)
+        ts = el.findall(".//" + qn("w:t"))
+        ts[0].text = item
+        for x in ts[1:]:
+            x.text = ""
+        after._p.addnext(el)
+        new = next(q for q in doc.paragraphs if q._p is el)
+        abbr.insert(abbr.index(after) + 1, new)
+
+    # note in 4.3 pointing to the implementation
+    find("Keeping the rule assets as files")._p.addnext(para(C.CH4_ARCH_NOTE))
+
+    # numbering id used by existing bullet lists ("No structured data: ...")
+    bp = find("No structured data")
+    bullet_num = bp._p.find(qn("w:pPr")).find(qn("w:numPr")).find(qn("w:numId")).get(qn("w:val"))
+
+    blocks = C.CH5 + C.CH6 + C.CH7 + C.CH8
+    labels = number_labels(blocks + C.APPENDICES)
+    refs_heading = next(p for p in doc.paragraphs if p.text.strip() == "References")
+    for el in render(doc, blocks, values, labels, bullet_num, []):
+        refs_heading._p.addprevious(el)
+
+    # references [24] onwards, copied from the format of the last Phase One reference
+    refs = [p for p in doc.paragraphs if re.match(r"^\[\d+\]", p.text)]
+    last = refs[-1]
+    n = int(re.match(r"^\[(\d+)\]", last.text).group(1))
+    anchor = last._p
+    for i, ref in enumerate(C.NEW_REFS, start=n + 1):
+        el = copy.deepcopy(last._p)
+        ts = el.findall(".//" + qn("w:t"))
+        ts[0].text = f"[{i}]"
+        ts[1].text = ref
+        for x in ts[2:]:
+            x.text = ""
+        anchor.addnext(el)
+        anchor = el
+
+    # appendices at the end of the body (before the final section properties)
+    test_lines = [re.sub(r"^tests/", "", l.strip()) for l in Path("evaluation/results/test_report.txt").read_text().splitlines() if "::" in l]
+    sect = body.find(qn("w:sectPr"))
+    for el in render(doc, C.APPENDICES, values, labels, bullet_num, test_lines):
+        sect.addprevious(el)
+
+    # ask Word to refresh the table of contents, lists of figures and tables, and caption numbers on opening
+    settings = doc.settings.element
+    if settings.find(qn("w:updateFields")) is None:
+        settings.append(parse_xml(f'<w:updateFields {W} w:val="true"/>'))
+
+    doc.save(out)
+    left = [m for m in re.findall(r"\{[a-z_0-9:]+\}", "".join(p.text for p in Document(out).paragraphs))]
+    print("saved", out, "| unfilled:", left or "none")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
