@@ -344,6 +344,30 @@ def reject(invoice_id: int, user: User = Depends(require("owner", "reviewer", "a
     return RedirectResponse("/", status_code=303)
 
 
+@app.post("/demo/reset")
+def demo_reset(user: User = Depends(require("owner", "admin")), db=Depends(get_db)):
+    """Demo only: removes everything uploaded since the demo data was created, so a presentation starts clean."""
+    if os.environ.get("MUTABIQ_DEMO", "1") != "1":
+        raise HTTPException(404)
+    from app.web.db import AuditLog, Correction, ExtractedField, XmlExport
+    rows = db.scalars(select(InvoiceRow).where(InvoiceRow.business_id == user.business_id,
+                                               InvoiceRow.extractor != "imported history")).all()
+    for r in rows:
+        for model in (Correction, XmlExport):
+            for x in db.scalars(select(model).where(model.invoice_id == r.id)):
+                db.delete(x)
+        db.delete(r)
+    db.flush()
+    kept = set(db.scalars(select(InvoiceRow.document_id).where(InvoiceRow.business_id == user.business_id)))
+    for d in db.scalars(select(Document).where(Document.business_id == user.business_id)):
+        if d.id not in kept:
+            db.delete(d)
+    for a in db.scalars(select(AuditLog).where(AuditLog.business_id == user.business_id, AuditLog.action != "imported")):
+        db.delete(a)
+    db.commit()
+    return RedirectResponse("/", status_code=303)
+
+
 @app.get("/invoices/{invoice_id}/xml")
 def xml(invoice_id: int, user: User = Depends(current_user), db=Depends(get_db)):
     row = own_invoice(db, user, invoice_id)

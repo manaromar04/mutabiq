@@ -27,6 +27,9 @@
 </header>
 {% endif %}
 <main>{% block body %}{% endblock %}</main>
+{% if user and user.role in ('owner','admin') %}
+<footer class="demo-reset"><form method="post" action="/demo/reset"><button type="submit">Reset demo data</button></form></footer>
+{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>
