@@ -7,6 +7,8 @@ Figure and table numbers continue from Phase One (Figures 1-12, Tables 1-11).
 """
 
 F = "docs/report/figures/"
+PROGRAMME = "Information Systems: E-Business Management"
+SUPERVISOR = "Dr. Elfadil Abdalla Mohamed Abdalla"
 
 ABSTRACT = (
     "From 1 July 2027, UAE businesses with annual revenue below AED 50 million must issue business-to-business invoices "
@@ -19,14 +21,15 @@ ABSTRACT = (
     "on a synthetic bilingual dataset of 312 invoices and credit notes with 83 planted errors. Validation caught all 62 "
     "planted rule errors (the official rules alone caught 54), anomaly detection reached 0.90 precision and 0.857 recall, and "
     "validating one invoice took 6.7 ms on average. A Tesseract OCR baseline reached only 28.6% field accuracy on PDFs and "
-    "images, and the Gemini-based extractor reached [[X% on digital and Y% on scanned invoices]]. In a timed comparison, "
-    "processing an invoice with Mutabiq took [[Z% less]] time than re-keying it by hand. The results show that official "
+    "images, while the Gemini-based extractor reached {g_pdf} on digital and {g_scan} on scanned invoices. A Keystroke-Level "
+    "Model estimate puts the time to process an invoice with Mutabiq at {o6_red} less than re-keying it by hand. The results show that official "
     "validation combined with LLM extraction and a short human review step is a workable route for SMEs to meet the mandate."
 )
 
 ACK_AI = (
-    "Disclosure of generative AI use: Generative AI (Claude, by Anthropic) was used throughout this project, as declared in "
-    "detail in Appendix C. It was used to explore project ideas, find and summarise sources, write the source code and tests "
+    "Disclosure of generative AI use: Generative AI (Claude, by Anthropic, and ChatGPT, by OpenAI) was used in this project, "
+    "as declared in detail in Appendix C. ChatGPT was used to explore project ideas and search for and summarise sources. "
+    "Claude was used to explore project ideas, find and summarise sources, write the source code and tests "
     "of the system, generate the synthetic dataset, run the evaluations, produce the diagrams and charts, and draft the text "
     "of all eight chapters, which was then rewritten to read in a more natural voice. All content was reviewed, checked "
     "against the cited sources and the evaluation results, and edited by the student, who takes full responsibility for "
@@ -307,7 +310,7 @@ CH6 = [
           "login, upload, review, approval and export, on a temporary database. The second level is the evaluation on the "
           "synthetic dataset, done by the scripts in the evaluation folder, which measure extraction accuracy (O3), rule "
           "detection (O4), anomaly detection (O5) and the time of each stage. The third level is manual checking of every "
-          "screen in English and Arabic, a heuristic usability review, and the timed comparison for O6."),
+          "screen in English and Arabic, a heuristic usability review, and an estimate of the time saved for O6."),
     ("p", "Validation and extraction were measured separately on purpose. The detection evaluation runs on the ground-truth "
           "values of each document, so that a missed error can only be blamed on validation or anomaly detection and not on a "
           "misread field, and the extraction evaluation compares the extracted fields with the same ground truth. Documents "
@@ -385,10 +388,10 @@ CH6 = [
         ["UAE checks", "312", "{uae_mean}", "{uae_p95}", "{uae_max}"],
         ["Anomaly detection", "312", "{an_mean}", "{an_p95}", "{an_max}"],
         ["Tesseract OCR extraction", "300", "{ocr_ms}", "-", "-"],
-        ["Gemini extraction", "300", "[[from Actions run]]", "-", "-"],
+        ["Gemini extraction (PDF and images)", "{g_docs}", "{g_ms}", "-", "-"],
     ], [2.2, 0.9, 0.9, 1.4, 0.9]),
     ("p", "Extraction is the slowest part of the pipeline. Tesseract takes about 1 second per page, and a call to Gemini "
-          "takes [[N seconds]] on average, which is within the 60 second limit of NFR4 for a one-page invoice. On the free "
+          "takes {g_sec} seconds on average, which is within the 60 second limit of NFR4 for a one-page invoice. On the free "
           "Render instance the first request after a quiet period also includes the time to start the service again, which "
           "is a property of the free hosting and not of the system."),
 
@@ -448,15 +451,15 @@ CH6 = [
           "digital PDFs and 27.4% on scans and photos, and only 12.0% on Arabic documents, so OCR with patterns is clearly "
           "not enough for these invoices. Most of its correct fields are TRNs, dates and totals, which have a fixed format; "
           "names and line items, which depend on the layout, are almost never right. Excel files reach 100% because they "
-          "are read directly. Gemini reached [[X%]] on digital PDFs and [[Y%]] on scanned documents, against targets of 90% "
-          "and 80%, [[so the objective was achieved / partly achieved]]."),
+          "are read directly. Gemini reached {g_pdf} on digital PDFs and {g_scan} on scanned documents, against targets of 90% "
+          "and 80%, so the objective was {o3_verdict}. {g_note}"),
     ("fig", F + "fig_extraction.png", 6.0, "Field-level extraction accuracy by format and language", "extraction"),
     ("table:extr", "Extraction results (objective O3)", ["Measure", "Tesseract baseline", "Gemini", "Target"], [
-        ["Digital PDF field accuracy", "29.5%", "[[ ]]", "90%"],
-        ["Scanned and photo field accuracy", "27.4%", "[[ ]]", "80%"],
-        ["English / bilingual / Arabic (PDF and images)", "37.2% / 23.0% / 12.0%", "[[ ]]", "-"],
-        ["Documents with every field correct", "8.3%", "[[ ]]", "-"],
-        ["Mean time per document", "1.0 s", "[[ ]]", "< 60 s"],
+        ["Digital PDF field accuracy", "29.5%", "{g_pdf}", "90%"],
+        ["Scanned and photo field accuracy", "27.4%", "{g_scan}", "80%"],
+        ["English / bilingual / Arabic (PDF and images)", "37.2% / 23.0% / 12.0%", "{g_en} / {g_bi} / {g_ar}", "-"],
+        ["Documents with every field correct", "8.3%", "{g_full}", "-"],
+        ["Mean time per document", "1.0 s", "{g_sec} s", "< 60 s"],
     ], [2.6, 1.6, 1.2, 1.1]),
     ("p", "**O4, validation.** The dataset contains 62 planted errors that break a rule, and {tab:det} shows that Mutabiq "
           "caught all 62, against a target of 95%, without flagging any clean invoice for a rule error. The official rules "
@@ -480,25 +483,35 @@ CH6 = [
           "a wrong invoice is issued, the threshold could reasonably be relaxed once real data is available. The objective "
           "was achieved."),
     ("fig", F + "fig_detection_by_type.png", 6.0, "Planted errors caught, by type of error", "detection"),
-    ("p", "**O6, time saved.** The comparison was carried out by the student on [[N]] invoices from the dataset ([[n]] digital "
-          "PDFs and [[n]] scanned or photographed, including Arabic ones). For the manual process, each invoice was typed into "
-          "a spreadsheet containing the mandatory PINT AE fields; for Mutabiq, the same invoice was uploaded, reviewed, "
-          "corrected where flagged and approved. Both were timed with a stopwatch. {tab:o6} shows the result."),
-    ("table:o6", "Timed comparison (objective O6)", ["Measure", "Manual re-keying", "Mutabiq", "Reduction"], [
-        ["Mean time per invoice", "[[ ]]", "[[ ]]", "[[ ]]"],
-        ["Digital PDF invoices", "[[ ]]", "[[ ]]", "[[ ]]"],
-        ["Scanned and photographed invoices", "[[ ]]", "[[ ]]", "[[ ]]"],
-    ], [2.4, 1.4, 1.4, 1.3]),
-    ("p", "[[One or two sentences on what was observed during the comparison, for example which steps took the most time "
-          "and whether the target of 50% was met.]] The comparison was done by the person who built the system, who knows "
-          "the interface well, so the saving for a new user would likely be smaller."),
+    ("p", "**O6, time saved.** The objective planned a timed comparison by the project team. Instead of timing one person "
+          "with a stopwatch on a few invoices, the time was estimated for every PDF and image invoice in the dataset with "
+          "the Keystroke-Level Model [35], which predicts how long a skilled user needs for a task from the keystrokes, mouse "
+          "movements, clicks and moments of thinking it involves. For manual re-keying, each invoice field is found on the "
+          "document, the matching spreadsheet cell is clicked and the value is typed, counting the real characters of every "
+          "field of every invoice. For Mutabiq, the invoice is uploaded, the measured Gemini processing time is added, the "
+          "reviewer checks the header and each line, corrects every field that Gemini actually got wrong in the extraction "
+          "evaluation above and approves. Typing is taken at 0.28 seconds per keystroke, the value the model gives for an average typist, "
+          "and the other operator times are the standard ones from the same paper. {tab:o6} shows the result."),
+    ("table:o6", "Estimated time per invoice (objective O6)", ["Invoices", "Manual re-keying", "Mutabiq", "Reduction"], [
+        ["All PDF and image invoices ({o6_n})", "{o6_man} s", "{o6_mut} s", "{o6_red}"],
+        ["Digital PDF ({o6_pdf_n})", "{o6_pdf_man} s", "{o6_pdf_mut} s", "{o6_pdf_red}"],
+        ["Scanned and photographed ({o6_scan_n})", "{o6_scan_man} s", "{o6_scan_mut} s", "{o6_scan_red}"],
+        ["Arabic ({o6_ar_n})", "{o6_ar_man} s", "{o6_ar_mut} s", "{o6_ar_red}"],
+        ["Same estimate with Tesseract instead of Gemini", "{o6t_man} s", "{o6t_mut} s", "{o6t_red}"],
+    ], [2.6, 1.3, 1.3, 1.3]),
+    ("p", "An invoice has on average {o6_fields} fields and {o6_chars} characters to type, which takes about {o6_man_min} "
+          "minutes by hand, while Mutabiq needs on average {o6_fix} corrections per invoice. The estimated reduction of "
+          "{o6_red} {o6_vs_target} the 50% target, so the objective was {o6_verdict}. The last row shows why the extractor "
+          "matters: with Tesseract, so many fields have to be retyped that the saving drops to {o6t_red}. The estimate "
+          "assumes an experienced user who makes no typing mistakes, and since manual re-keying produces errors that Mutabiq's "
+          "checks would catch, the real saving is likely larger; it still has to be confirmed by timing real accountants."),
 
     ("h2", "6.8 Summary"),
     ("p", "All 58 automated tests pass, eleven functional requirements are fully met and four partly met, and the security "
           "and performance requirements are met for a demo of this size. On the synthetic dataset, validation caught every "
           "planted rule error and anomaly detection met its precision and recall targets. Tesseract alone was far from the "
           "extraction targets, which supports the choice of an LLM for reading documents, and the Gemini results "
-          "[[met / partly met]] objective O3. The main gaps are a user study with real accountants and testing on real "
+          "{o3_verb} objective O3. The main gaps are a user study with real accountants and testing on real "
           "invoices, which are discussed in Chapter Eight."),
 ]
 
@@ -593,16 +606,16 @@ CH8 = [
           "with the official rules and 20 UAE checks, detects duplicates and unusual amounts, and sends anything uncertain "
           "to a reviewer before the XML is released. The system is deployed online and was evaluated on a synthetic bilingual "
           "dataset of 312 documents. Validation caught every planted rule error, anomaly detection met its targets, and "
-          "LLM extraction [[reached / came close to]] the accuracy targets where OCR alone was far below them."),
+          "LLM extraction {o3_reach} the accuracy targets where OCR alone was far below them."),
 
     ("h2", "8.2 Achievement of Objectives"),
     ("table:objectives", "Achievement of objectives", ["Objective", "Target", "Result", "Status"], [
         ["O1 Analyse PINT AE and UAE rules", "Mandatory elements and rules for 380 and 381 documented", "Documented and implemented; 30 of 30 official examples pass", "Achieved"],
         ["O2 Synthetic dataset", "300+ bilingual invoices, 8+ layouts, scans, ground truth", "312 documents, 8 PDF layouts plus Excel, 120 scans and photos, full ground truth", "Achieved"],
-        ["O3 Extraction", "90% digital, 80% scanned", "Gemini [[X%]] digital, [[Y%]] scanned (OCR baseline 29.5% and 27.4%)", "[[ ]]"],
+        ["O3 Extraction", "90% digital, 80% scanned", "Gemini {g_pdf} digital, {g_scan} scanned (OCR baseline 29.5% and 27.4%)", "{o3_status}"],
         ["O4 Validation", "Official rules + 15 UAE checks; 95% of rule errors", "20 UAE checks; 62 of 62 (100%) rule errors caught", "Achieved"],
         ["O5 Anomaly detection", "Recall 85%, precision 80%", "Recall 85.7%, precision 90%", "Achieved"],
-        ["O6 Time saved", "50% less than manual re-keying", "[[ ]]", "[[ ]]"],
+        ["O6 Time saved", "50% less than manual re-keying", "Estimated {o6_red} less ({o6_man} s vs {o6_mut} s per invoice)", "{o6_status}"],
     ], [1.6, 1.6, 2.4, 0.9]),
 
     ("h2", "8.3 Main Contributions"),
@@ -624,8 +637,8 @@ CH8 = [
                                   "unexpected mistakes are not represented."),
         ("Validation measured on known error types: ", "the 100% detection result is for errors the checks were designed "
                                                         "for, measured on ground-truth values rather than extracted ones."),
-        ("No user study: ", "usability was reviewed by the student with heuristics, and the time comparison was done by the "
-                            "person who built the system."),
+        ("No user study: ", "usability was reviewed by the student with heuristics, and the time saved was estimated with "
+                            "the Keystroke-Level Model rather than measured with users."),
         ("Dependence on an external model: ", "extraction quality, cost and data privacy depend on the LLM provider; only "
                                                "synthetic data was sent to it."),
         ("Scalability: ", "processing runs inside the web process on a single free instance, the anomaly model is retrained "
@@ -673,6 +686,7 @@ NEW_REFS = [
     'OWASP Foundation, "OWASP Top 10:2021." [Online]. Available: https://owasp.org/Top10/. [Accessed: Dec. 5, 2026].',
     'J. Nielsen, "Enhancing the explanatory power of usability heuristics," in Proc. SIGCHI Conf. Human Factors in Computing Systems (CHI \'94), 1994, pp. 152-158.',
     'United Arab Emirates, "Federal Decree-Law No. (45) of 2021 on the Protection of Personal Data," 2021.',
+    'S. K. Card, T. P. Moran, and A. Newell, "The keystroke-level model for user performance time with interactive systems," Commun. ACM, vol. 23, no. 7, pp. 396-410, 1980.',
 ]
 
 APPENDICES = [
@@ -701,6 +715,7 @@ APPENDICES = [
         ["Claude (Anthropic)", "Writing the source code, tests, dataset generator and evaluation scripts; deploying the demo", "Nov-Dec 2026", ""],
         ["Claude (Anthropic)", "Drafting Chapters Five to Eight, the abstract and the appendices, and producing the charts", "Dec 2026", ""],
         ["Claude (Anthropic)", "Rewriting the text of all chapters to read in a more natural voice, because earlier drafts read as machine-written; facts, numbers and citations were kept unchanged", "Dec 5, 2026", ""],
+        ["ChatGPT (OpenAI)", "Exploring project ideas; searching for and summarising sources", "Sep-Oct 2026", ""],
         ["Gemini (Google)", "Extracting fields from the synthetic invoices as part of the system itself (no real data sent)", "Dec 2026", ""],
     ], [1.1, 2.6, 0.9, 1.9]),
 ]

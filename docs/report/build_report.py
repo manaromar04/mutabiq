@@ -122,10 +122,52 @@ def project_values() -> dict:
          "evaluation": lines("evaluation/*.py"), "tests": lines("tests/*.py"),
          "ocr_ms": f'{ocr["mean_seconds_per_document"] * 1000:.0f}',
          "test_date": datetime.date.today().strftime("%B %-d, %Y")}
+    v.update(gemini_values())
     for key, name in (("xlsx", "spreadsheet_read"), ("map", "xml_mapping"), ("val", "official_validation"),
                       ("uae", "uae_checks"), ("an", "anomaly_detection")):
         for stat in ("mean", "p95", "max"):
             v[f"{key}_{stat}"] = f'{perf[name][stat + "_ms"]:.1f}'
+    return v
+
+
+def pct(x):
+    return f"{x * 100:.1f}%"
+
+
+def gemini_values() -> dict:
+    """Extraction and time-saving numbers; highlighted placeholders while the Gemini run is missing."""
+    res = Path("evaluation/results")
+    g, k, kt = (res / "extraction_summary_gemini.json", res / "time_klm_gemini.json", res / "time_klm_tesseract.json")
+    if not g.exists() or not k.exists():
+        return {}
+    g, k, kt = json.loads(g.read_text()), json.loads(k.read_text()), json.loads(kt.read_text())
+    pdf, scan = g["field_accuracy_digital_pdf_O3"], g["field_accuracy_scanned_O3"]
+    n_files = g["documents"] - 25
+    met = (pdf >= 0.90) + (scan >= 0.80)
+    langs = {"English": g["by_language"]["en"], "bilingual": g["by_language"]["bi"], "Arabic": g["by_language"]["ar"]}
+    low = min(langs, key=langs.get)
+    worst = min(((f, a) for f, a in g["by_field"].items() if f not in ("line_count", "document_type")), key=lambda x: x[1])
+    v = {"g_pdf": pct(pdf), "g_scan": pct(scan), "g_en": pct(langs["English"]), "g_bi": pct(langs["bilingual"]),
+         "g_ar": pct(langs["Arabic"]), "g_full": pct(g["documents_fully_correct"]), "g_docs": str(n_files),
+         "g_sec": f'{g["mean_seconds_per_document"] * g["documents"] / n_files:.1f}',
+         "g_ms": f'{g["mean_seconds_per_document"] * g["documents"] / n_files * 1000:.0f}',
+         "g_note": (f"The weakest group was {low} documents at {pct(langs[low])}, and the field read correctly least "
+                    f"often was {worst[0].replace('_', ' ')} at {pct(worst[1])}."),
+         "o3_verdict": ["not achieved", "partly achieved", "achieved"][met],
+         "o3_verb": ["did not meet", "partly met", "met"][met],
+         "o3_reach": ["fell short of", "came close to", "reached"][met],
+         "o3_status": ["Not achieved", "Partly achieved", "Achieved"][met]}
+    def put(prefix, s):
+        v.update({f"{prefix}_n": str(s["documents"]), f"{prefix}_man": f'{s["manual_mean_s"]:.0f}',
+                  f"{prefix}_mut": f'{s["mutabiq_mean_s"]:.0f}', f"{prefix}_red": pct(s["reduction"])})
+    put("o6", k["all"]); put("o6_pdf", k["digital_pdf"]); put("o6_scan", k["scanned_and_photo"]); put("o6_ar", k["by_language"]["ar"])
+    put("o6t", kt["all"])
+    red = k["all"]["reduction"]
+    v.update({"o6_fields": f'{k["mean_fields_per_invoice"]:.0f}', "o6_chars": f'{k["mean_characters_per_invoice"]:.0f}',
+              "o6_man_min": f'{k["all"]["manual_mean_s"] / 60:.1f}', "o6_fix": f'{k["mean_fields_to_fix"]:.1f}',
+              "o6_vs_target": "is above" if red >= 0.5 else "is below",
+              "o6_verdict": "achieved, on this estimate" if red >= 0.5 else "not achieved on this estimate",
+              "o6_status": "Achieved (estimate)" if red >= 0.5 else "Not achieved (estimate)"})
     return v
 
 
@@ -183,9 +225,34 @@ def render(doc, blocks, values, labels, bullet_num, test_lines):
     return els
 
 
+def phase1_edits(doc):
+    """Edits made to the submitted Phase One report (cover, programme, supervisor), applied to the source file."""
+    P = doc.paragraphs
+    for p in P[:30]:
+        for r in p.runs:
+            r.text = (r.text.replace("Information Technology (BSIT)", "Information Systems (BSIS)")
+                      .replace("Program Name: XXXXXX", f"Program Name: {C.PROGRAMME}"))
+        if p.text == "Student Name, ID":
+            p._p.getparent().remove(p._p)
+        elif p.text.strip() == "Manar Nabeeh Yousef Omar, 202311439":
+            for r in p.runs:
+                r.text = r.text.replace("\t", "")
+        elif p.text.startswith("[Dr.") and "XXXXX" in p.text:
+            p.runs[0].text = C.SUPERVISOR
+            for r in p.runs[1:]:
+                r.text = ""
+    for p in doc.paragraphs:
+        for r in p.runs:
+            if "[Dr. Name]" in r.text:
+                r.text = r.text.replace("[Dr. Name]", C.SUPERVISOR)
+            if r.text.startswith("Analysing this process"):
+                r.text = r.text.replace("Analysing", "Analyzing", 1)
+
+
 def main(src, out):
     doc = Document(src)
     body = doc.element.body
+    phase1_edits(doc)
     P = doc.paragraphs
     find = lambda start: next(p for p in P if p.text.startswith(start))  # noqa: E731
     values = project_values()
