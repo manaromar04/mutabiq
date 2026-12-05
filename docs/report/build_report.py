@@ -149,8 +149,8 @@ def gemini_values() -> dict:
     worst = min(((f, a) for f, a in g["by_field"].items() if f not in ("line_count", "document_type")), key=lambda x: x[1])
     v = {"g_pdf": pct(pdf), "g_scan": pct(scan), "g_en": pct(langs["English"]), "g_bi": pct(langs["bilingual"]),
          "g_ar": pct(langs["Arabic"]), "g_full": pct(g["documents_fully_correct"]), "g_docs": str(n_files),
-         "g_sec": f'{g["mean_seconds_per_document"] * g["documents"] / n_files:.1f}',
-         "g_ms": f'{g["mean_seconds_per_document"] * g["documents"] / n_files * 1000:.0f}',
+         "g_sec": f'{g["mean_seconds_per_api_call"]:.1f}',
+         "g_ms": f'{g["mean_seconds_per_api_call"] * 1000:.0f}',
          "g_note": (f"The weakest group was {low} documents at {pct(langs[low])}, and the field read correctly least "
                     f"often was {worst[0].replace('_', ' ')} at {pct(worst[1])}."),
          "o3_verdict": ["not achieved", "partly achieved", "achieved"][met],

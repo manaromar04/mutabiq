@@ -77,7 +77,7 @@ def main():
                 wrong[r["doc_id"]].append(r["field"])
     # the summary's mean includes spreadsheets, which take no extraction time; spread it over PDFs and images only
     n_files = sum(1 for v in variant.values() if v != "xlsx")
-    processing = round(summary_llm["mean_seconds_per_document"] * len(variant) / n_files, 2)
+    processing = summary_llm.get("mean_seconds_per_api_call") or round(summary_llm["mean_seconds_per_document"] * len(variant) / n_files, 2)
     rows = []
     for doc_id, v in sorted(variant.items()):
         if v == "xlsx":
