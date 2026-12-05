@@ -1,0 +1,59 @@
+tests/test_checks_anomaly.py::test_at_least_15_checks PASSED
+tests/test_checks_anomaly.py::test_clean_invoice_passes PASSED
+tests/test_checks_anomaly.py::test_due_before_issue PASSED
+tests/test_checks_anomaly.py::test_short_trn_message_is_plain PASSED
+tests/test_checks_anomaly.py::test_wrong_vat PASSED
+tests/test_checks_anomaly.py::test_duplicate_detected PASSED
+tests/test_checks_anomaly.py::test_unusual_amount_detected PASSED
+tests/test_checks_anomaly.py::test_quantity_round_trip_keeps_round_numbers PASSED
+tests/test_checks_anomaly.py::test_missing_buyer_trn_suggests_known_partner PASSED
+tests/test_dataset.py::test_clean_invoices_are_valid PASSED
+tests/test_dataset.py::test_official_rule_errors_are_caught PASSED
+tests/test_validation.py::test_official_examples_are_valid[Disclosed agent billing tax credit note.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Standard tax credit Note.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Volume-discount-credit-note.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Buyer-PAS-identifier.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Commercial invoice.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Continuous.supplies.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Deemed.supply.-.predefined.endpoint.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Disclosed.agent.billing.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Doc-level-allowance-AE-category.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Doc-level-allowance-E-category.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Doc-level-allowance-O-category.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Doc-level-allowance-Z-category.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Doc-level-charge-AE-category.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Doc-level-charge-E-category.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Doc-level-charge-O-category.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Doc-level-charge-Z-category.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Exports.-.predefined.endpoint.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Exports.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Margin scheme.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Seller-PAS-identifier.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Seller-TIN-identifier.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Standard invoice Mandatory fields.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Standard tax invoice.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Standard.invoice.-.Extensive.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Standard.tax.invoice.-.predefined.endpoint.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Summary tax invoice.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Supply involving free trade zone.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Supply through e-commerce.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Supply under Reverse charge mechanism.xml] PASSED
+tests/test_validation.py::test_official_examples_are_valid[Zero rated supplies.xml] PASSED
+tests/test_validation.py::test_generated_invoice_is_valid PASSED
+tests/test_validation.py::test_generated_credit_note_is_valid PASSED
+tests/test_validation.py::test_wrong_vat_is_caught PASSED
+tests/test_validation.py::test_short_trn_is_caught PASSED
+tests/test_validation.py::test_missing_buyer_name_is_caught PASSED
+tests/test_web.py::test_pages_need_login PASSED
+tests/test_web.py::test_wrong_password_rejected PASSED
+tests/test_web.py::test_lockout_after_five_failures PASSED
+tests/test_web.py::test_passwords_are_hashed PASSED
+tests/test_web.py::test_reviewer_cannot_change_profile_or_read_audit PASSED
+tests/test_web.py::test_other_business_cannot_see_invoice PASSED
+tests/test_web.py::test_upload_stores_file_encrypted_and_rejects_other_types PASSED
+tests/test_web.py::test_clean_invoice_is_approved_and_exports_xml PASSED
+tests/test_web.py::test_invoice_with_errors_cannot_be_approved_or_exported PASSED
+tests/test_web.py::test_correction_revalidates_and_is_logged PASSED
+tests/test_web.py::test_duplicate_upload_is_flagged PASSED
+tests/test_web.py::test_search_is_safe_and_filters PASSED
+============================== 58 passed in 6.67s ==============================
