@@ -69,3 +69,14 @@ def test_missing_buyer_trn_suggests_known_partner():
     inv.buyer.trn = None
     msgs = [r for r in run_checks(inv, {"partners": {_name_key(inv.buyer.legal_name): known}}) if r.check_id == "UAE-02"]
     assert msgs and known in msgs[0].message
+
+
+def test_line_total_including_vat_is_read_as_net():
+    from app.extraction.build import build_invoice
+    raw = {"invoice_number": "INV1", "issue_date": "2026-05-01", "seller_trn": "100000000000003",
+           "buyer_name": "Buyer LLC", "buyer_trn": "100000000000103",
+           "lines": [{"description": "Cement", "quantity": "10", "unit_price": "20.00", "line_total": "210.00"},
+                     {"description": "Sand", "quantity": "3", "unit_price": "10.00", "line_total": "35.00"}]}
+    inv, _ = build_invoice(raw)
+    assert inv.lines[0].stated_net is None          # 210 = 200 + 5% VAT, so it is the gross total, not an error
+    assert inv.lines[1].stated_net == D("35.00")    # a real mistake (3 x 10 = 30) is still kept and flagged

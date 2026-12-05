@@ -34,6 +34,10 @@ def build_invoice(raw: dict, profile: dict | None = None, partners: dict | None 
             continue
         q = q if q is not None else Decimal(1)
         p = p if p is not None else (n / q if n is not None and q else Decimal(0))
+        if n is not None and p:
+            net = (q * p).quantize(Decimal("0.01"))
+            if abs(n - net) > Decimal("0.02") and abs(n - (net * Decimal("1.05")).quantize(Decimal("0.01"))) <= Decimal("0.02"):
+                n = net        # the layout prints a line total including VAT next to the net amount; the net is wanted
         lines.append(InvoiceLine(description=norm_text(l.get("description")) or "Item", quantity=q, unit_price=p,
                                  stated_net=n if n is not None and n != (q * p).quantize(Decimal("0.01")) else None))
     seller_trn = norm_trn(raw.get("seller_trn")) or profile.get("trn")
