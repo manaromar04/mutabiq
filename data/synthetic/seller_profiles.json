@@ -7,6 +7,8 @@
     "iban": "AE489992480052791372987",
     "bank": "Dubai Islamic Bank",
     "emirate": "DXB",
+    "street": "King Faisal Street",
+    "city": "Dubai",
     "default_payment_terms": "Net 15"
   },
   "164556815188403": {
@@ -17,6 +19,8 @@
     "iban": "AE669113571647744796745",
     "bank": "Dubai Islamic Bank",
     "emirate": "FUJ",
+    "street": "Khalifa Street",
+    "city": "Fujairah",
     "default_payment_terms": "Net 15"
   },
   "155761698716803": {
@@ -27,6 +31,8 @@
     "iban": "AE592958639848864573284",
     "bank": "ADCB",
     "emirate": "AJM",
+    "street": "Musaffah M-12",
+    "city": "Ajman",
     "default_payment_terms": "Net 60"
   },
   "132081967273103": {
@@ -37,6 +43,8 @@
     "iban": "AE868584638849855683068",
     "bank": "Mashreq",
     "emirate": "FUJ",
+    "street": "King Faisal Street",
+    "city": "Fujairah",
     "default_payment_terms": "Due on receipt"
   },
   "148876634400203": {
@@ -47,6 +55,8 @@
     "iban": "AE327967268350811136179",
     "bank": "RAKBANK",
     "emirate": "AJM",
+    "street": "Al Barsha 1",
+    "city": "Ajman",
     "default_payment_terms": "Net 15"
   },
   "187680457178403": {
@@ -57,6 +67,8 @@
     "iban": "AE906113875921153277186",
     "bank": "Emirates NBD",
     "emirate": "AJM",
+    "street": "Al Jurf Industrial Area",
+    "city": "Ajman",
     "default_payment_terms": "Net 60"
   },
   "151362701079803": {
@@ -67,6 +79,8 @@
     "iban": "AE622614883615202994461",
     "bank": "Emirates NBD",
     "emirate": "DXB",
+    "street": "Al Jurf Industrial Area",
+    "city": "Dubai",
     "default_payment_terms": "Net 30"
   },
   "152059972837903": {
@@ -77,6 +91,8 @@
     "iban": "AE338640894874643972584",
     "bank": "Dubai Islamic Bank",
     "emirate": "DXB",
+    "street": "Al Barsha 1",
+    "city": "Dubai",
     "default_payment_terms": "Net 15"
   },
   "194866283601603": {
@@ -87,6 +103,8 @@
     "iban": "AE876156795965056547056",
     "bank": "RAKBANK",
     "emirate": "SHJ",
+    "street": "Al Majaz 2",
+    "city": "Sharjah",
     "default_payment_terms": "Net 30"
   },
   "175475177992203": {
@@ -97,6 +115,8 @@
     "iban": "AE363013205987198890421",
     "bank": "RAKBANK",
     "emirate": "DXB",
+    "street": "Hamdan Street",
+    "city": "Dubai",
     "default_payment_terms": "Due on receipt"
   },
   "118603208073703": {
@@ -107,6 +127,8 @@
     "iban": "AE810465873064248296017",
     "bank": "First Abu Dhabi Bank",
     "emirate": "FUJ",
+    "street": "Al Barsha 1",
+    "city": "Fujairah",
     "default_payment_terms": "Net 15"
   },
   "126468616425203": {
@@ -117,6 +139,8 @@
     "iban": "AE779235240137615610591",
     "bank": "Mashreq",
     "emirate": "SHJ",
+    "street": "Al Barsha 1",
+    "city": "Sharjah",
     "default_payment_terms": "Due on receipt"
   }
 }

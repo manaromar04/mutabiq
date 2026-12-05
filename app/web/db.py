@@ -38,11 +38,14 @@ class Business(Base):
     trade_license: Mapped[str] = mapped_column(String(50), default="")
     iban: Mapped[str] = mapped_column(String(40), default="")
     emirate: Mapped[str] = mapped_column(String(5), default="DXB")
+    street: Mapped[str] = mapped_column(String(200), default="")
+    city: Mapped[str] = mapped_column(String(100), default="")
     default_payment_terms: Mapped[str] = mapped_column(String(40), default="Due on receipt")
 
     def profile(self) -> dict:
         return {"trn": self.trn, "trade_license": self.trade_license, "iban": self.iban, "emirate": self.emirate,
-                "legal_name_en": self.legal_name, "default_payment_terms": self.default_payment_terms}
+                "legal_name_en": self.legal_name, "default_payment_terms": self.default_payment_terms,
+                "street": self.street, "city": self.city}
 
 
 class User(Base):
@@ -163,4 +166,11 @@ class AuditLog(Base):
 
 
 def init_db():
+    """Create tables. In demo mode, rebuild them if an older version of the schema is found."""
+    from sqlalchemy import inspect
+    insp = inspect(engine)
+    if os.environ.get("MUTABIQ_DEMO", "1") == "1" and insp.has_table("businesses"):
+        cols = {c["name"] for c in insp.get_columns("businesses")}
+        if "street" not in cols:
+            Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)

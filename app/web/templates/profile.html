@@ -9,6 +9,8 @@
   <div class="f"><label>TRN</label><input type="text" name="trn" value="{{ biz.trn }}"></div>
   <div class="f"><label>Trade licence</label><input type="text" name="trade_license" value="{{ biz.trade_license }}"></div>
   <div class="f"><label>IBAN</label><input type="text" name="iban" value="{{ biz.iban }}"></div>
+  <div class="f"><label>Street address</label><input type="text" name="street" value="{{ biz.street }}"></div>
+  <div class="f"><label>City</label><input type="text" name="city" value="{{ biz.city }}"></div>
   <div class="f"><label>Emirate</label><select name="emirate">{% for e in ['AUH','DXB','SHJ','AJM','UAQ','RAK','FUJ'] %}<option {{ 'selected' if e == biz.emirate }}>{{ e }}</option>{% endfor %}</select></div>
   <div class="f"><label>Default payment terms</label><select name="default_payment_terms">{% for p in ['Due on receipt','Net 15','Net 30','Net 60'] %}<option {{ 'selected' if p == biz.default_payment_terms }}>{{ p }}</option>{% endfor %}</select></div>
   {% if user.role in ('owner','admin') %}<button type="submit">{{ t('save') }}</button>{% else %}<p class="muted">Only the owner can change the profile.</p>{% endif %}

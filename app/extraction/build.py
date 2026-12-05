@@ -9,6 +9,19 @@ from app.models import Invoice, InvoiceLine, Party
 
 REVIEW_THRESHOLD = 0.85   # fields the model is less sure about than this go to human review
 
+CITY_TO_EMIRATE = {"dubai": "DXB", "دبي": "DXB", "abu dhabi": "AUH", "أبوظبي": "AUH", "ابوظبي": "AUH", "al ain": "AUH",
+                   "العين": "AUH", "sharjah": "SHJ", "الشارقة": "SHJ", "ajman": "AJM", "عجمان": "AJM",
+                   "umm al quwain": "UAQ", "أم القيوين": "UAQ", "ras al khaimah": "RAK", "رأس الخيمة": "RAK",
+                   "fujairah": "FUJ", "الفجيرة": "FUJ"}
+
+
+def emirate_of(city: str | None, default: str | None = None) -> str | None:
+    c = (city or "").strip().lower()
+    for k, v in CITY_TO_EMIRATE.items():
+        if k in c:
+            return v
+    return default
+
 
 def build_invoice(raw: dict, profile: dict | None = None, partners: dict | None = None) -> tuple[Invoice, dict]:
     """Returns (invoice, field_confidence). Seller details come from the profile when the document is unclear."""
@@ -31,8 +44,11 @@ def build_invoice(raw: dict, profile: dict | None = None, partners: dict | None 
         due_date=norm_date(raw.get("due_date")),
         type_code="381" if str(raw.get("document_type") or "").strip() == "381" else "380",
         seller=Party(legal_name=norm_text(raw.get("seller_name")) or profile.get("legal_name_en", ""), trn=seller_trn,
-                     emirate=profile.get("emirate", "DXB"), trade_license=norm_text(raw.get("seller_trade_license")) or None),
-        buyer=Party(legal_name=buyer_name, trn=norm_trn(raw.get("buyer_trn"))),
+                     street=norm_text(raw.get("seller_address")), city=norm_text(raw.get("seller_city")),
+                     emirate=emirate_of(raw.get("seller_city"), profile.get("emirate", "DXB")),
+                     trade_license=norm_text(raw.get("seller_trade_license")) or None),
+        buyer=Party(legal_name=buyer_name, trn=norm_trn(raw.get("buyer_trn")), street=norm_text(raw.get("buyer_address")),
+                    city=norm_text(raw.get("buyer_city")), emirate=emirate_of(raw.get("buyer_city"), "") or ""),
         lines=lines,
         iban=(norm_text(raw.get("iban")).replace(" ", "") or None),
         payment_terms=norm_text(raw.get("payment_terms")) or None,

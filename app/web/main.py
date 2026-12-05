@@ -374,10 +374,12 @@ def profile(request: Request, user: User = Depends(current_user), db=Depends(get
 @app.post("/profile")
 def profile_save(legal_name: str = Form(...), legal_name_ar: str = Form(""), trn: str = Form(...), trade_license: str = Form(""),
                  iban: str = Form(""), emirate: str = Form("DXB"), default_payment_terms: str = Form("Due on receipt"),
+                 street: str = Form(""), city: str = Form(""),
                  user: User = Depends(require("owner", "admin")), db=Depends(get_db)):
     b = db.get(Business, user.business_id)
     b.legal_name, b.legal_name_ar, b.trn, b.trade_license = legal_name, legal_name_ar, norm_trn(trn) or b.trn, trade_license
     b.iban, b.emirate, b.default_payment_terms = iban.replace(" ", ""), emirate, default_payment_terms
+    b.street, b.city = street, city
     service.audit(db, b.id, user.id, "business", b.id, "profile updated")
     db.commit()
     return RedirectResponse("/profile?msg=saved", status_code=303)
