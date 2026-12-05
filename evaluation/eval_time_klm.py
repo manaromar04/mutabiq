@@ -67,10 +67,11 @@ def mutabiq_seconds(fields: dict, wrong: list[str], processing: float) -> float:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", default="gemini")
+    ap.add_argument("--fields", default="", help="per-field results to use (default: extraction_fields_<llm>.csv)")
     a = ap.parse_args()
     summary_llm = json.loads((OUT / f"extraction_summary_{a.llm}.json").read_text())
     wrong, variant = defaultdict(list), {}
-    with open(OUT / f"extraction_fields_{a.llm}.csv", encoding="utf-8") as fh:
+    with open(Path(a.fields) if a.fields else OUT / f"extraction_fields_{a.llm}.csv", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             variant[r["doc_id"]] = r["variant"]
             if r["correct"] == "0" and r["field"] not in ("line_count", "document_type"):
@@ -97,7 +98,8 @@ def main():
 
     summary = {"method": "Keystroke-Level Model estimate (Card, Moran and Newell, 1980)",
                "operator_seconds": {"K": K, "P": P, "B": B, "H": H, "M": M},
-               "extractor": a.llm, "processing_seconds_used": processing,
+               "extractor": a.llm, "fields_file": a.fields or f"extraction_fields_{a.llm}.csv",
+               "processing_seconds_used": processing,
                "all": stats(rows),
                "digital_pdf": stats([r for r in rows if r["variant"] == "pdf"]),
                "scanned_and_photo": stats([r for r in rows if r["variant"] in ("scan", "photo")]),

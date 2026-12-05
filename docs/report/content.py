@@ -283,6 +283,17 @@ CH5 = [
           "screen, the quantity came back as 21, because the number was internally written as 2E+1 and read back without the "
           "letter. It was found while taking the screenshots for this chapter, fixed, and a test was added so that it can't "
           "come back."),
+    ("p", "**Free API limits.** The development container could not reach the Gemini API, so the extraction evaluation was "
+          "run on the deployed server, which saved every answer in the database as it arrived. The first model tried, "
+          "Gemini 3.8 Flash, allows only 20 free requests a day, so the evaluation was changed to work through the free "
+          "models in turn and to read the invoices in an order balanced across formats and languages, so that a partial run "
+          "would still be a fair sample. Gemini 3.5 Flash-Lite completed all 275 PDF and image invoices, and the same model is "
+          "used by the live demo, whose sample invoices are read once and saved so that the demo doesn't use up the quota."),
+    ("p", "**Two kinds of line total.** The Gemini results showed that four of the eight layouts print both the amount "
+          "before VAT and a total including VAT on each line, and the model often returned the second one. On the demo "
+          "business this made every line look wrong. A rule now recognises a line total that equals the net amount plus 5% "
+          "and uses the net amount, the extraction prompt now says which column is wanted, and a test checks that a real "
+          "line mistake is still reported."),
     ("p", "**Free hosting.** The free Render instance has no permanent disk and is stopped after a period without traffic, "
           "so files are stored encrypted in the database, and the first visit after a quiet period takes longer while the "
           "service starts again [30]. The deployed service also didn't always rebuild after a push to GitHub, so deployments "
@@ -459,6 +470,7 @@ CH6 = [
         ["Scanned and photo field accuracy", "27.4%", "{g_scan}", "80%"],
         ["English / bilingual / Arabic (PDF and images)", "37.2% / 23.0% / 12.0%", "{g_en} / {g_bi} / {g_ar}", "-"],
         ["Documents with every field correct", "8.3%", "{g_full}", "-"],
+        ["With the line-total rule: digital / scanned / every field correct", "-", "{a_pdf} / {a_scan} / {a_full}", "-"],
         ["Mean time per document", "1.0 s", "{g_sec} s", "< 60 s"],
     ], [2.6, 1.6, 1.2, 1.1]),
     ("p", "**O4, validation.** The dataset contains 62 planted errors that break a rule, and {tab:det} shows that Mutabiq "
@@ -490,7 +502,7 @@ CH6 = [
           "document, the matching spreadsheet cell is clicked and the value is typed, counting the real characters of every "
           "field of every invoice. For Mutabiq, the invoice is uploaded, the measured Gemini processing time is added, the "
           "reviewer checks the header and each line, corrects every field that Gemini actually got wrong in the extraction "
-          "evaluation above and approves. Typing is taken at 0.28 seconds per keystroke, the value the model gives for an average typist, "
+          "evaluation above (after the line-total rule) and approves. Typing is taken at 0.28 seconds per keystroke, the value the model gives for an average typist, "
           "and the other operator times are the standard ones from the same paper. {tab:o6} shows the result."),
     ("table:o6", "Estimated time per invoice (objective O6)", ["Invoices", "Manual re-keying", "Mutabiq", "Reduction"], [
         ["All PDF and image invoices ({o6_n})", "{o6_man} s", "{o6_mut} s", "{o6_red}"],
@@ -640,7 +652,8 @@ CH8 = [
         ("No user study: ", "usability was reviewed by the student with heuristics, and the time saved was estimated with "
                             "the Keystroke-Level Model rather than measured with users."),
         ("Dependence on an external model: ", "extraction quality, cost and data privacy depend on the LLM provider; only "
-                                               "synthetic data was sent to it."),
+                                               "synthetic data was sent to it, and the free tier limits how many invoices "
+                                               "can be read per day."),
         ("Scalability: ", "processing runs inside the web process on a single free instance, the anomaly model is retrained "
                           "for every invoice, and the login lockout is kept in memory."),
         ("Partly met requirements: ", "no self-registration, no CSV upload, no filter by amount, and corrections are reused "

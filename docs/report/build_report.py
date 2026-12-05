@@ -139,7 +139,7 @@ def gemini_values() -> dict:
     res = Path("evaluation/results")
     g, k, kt = (res / "extraction_summary_gemini.json", res / "time_klm_gemini.json", res / "time_klm_tesseract.json")
     if not g.exists() or not k.exists():
-        keys = ("g_pdf g_scan g_en g_bi g_ar g_full g_docs g_sec g_ms g_note o3_verdict o3_verb o3_reach o3_status o6_fields "
+        keys = ("g_pdf g_scan g_en g_bi g_ar g_full g_docs g_sec g_ms g_note a_pdf a_scan a_full g_model o3_verdict o3_verb o3_reach o3_status o6_fields "
                 "o6_chars o6_man_min o6_fix o6_vs_target o6_verdict o6_status").split()
         keys += [f"{p}_{x}" for p in ("o6", "o6_pdf", "o6_scan", "o6_ar", "o6t") for x in ("n", "man", "mut", "red")]
         return {k: "[[pending]]" for k in keys}
@@ -149,13 +149,22 @@ def gemini_values() -> dict:
     met = (pdf >= 0.90) + (scan >= 0.80)
     langs = {"English": g["by_language"]["en"], "bilingual": g["by_language"]["bi"], "Arabic": g["by_language"]["ar"]}
     low = min(langs, key=langs.get)
+    lr = g.get("line_total_rule", g)
     worst = min(((f, a) for f, a in g["by_field"].items() if f not in ("line_count", "document_type")), key=lambda x: x[1])
     v = {"g_pdf": pct(pdf), "g_scan": pct(scan), "g_en": pct(langs["English"]), "g_bi": pct(langs["bilingual"]),
          "g_ar": pct(langs["Arabic"]), "g_full": pct(g["documents_fully_correct"]), "g_docs": str(n_files),
          "g_sec": f'{g["mean_seconds_per_api_call"]:.1f}',
          "g_ms": f'{g["mean_seconds_per_api_call"] * 1000:.0f}',
-         "g_note": (f"The weakest group was {low} documents at {pct(langs[low])}, and the field read correctly least "
-                    f"often was {worst[0].replace('_', ' ')} at {pct(worst[1])}."),
+         "g_note": (f"The model was {g['model']}, used through the free tier of the Gemini API. Most of its mistakes "
+                    f"came from one cause: on the four layouts that print both the net amount and a total including VAT on "
+                    f"every line, it returned the total including VAT as the line total, so line totals were right only "
+                    f"{pct(g['by_field']['line_total'])} of the time, while quantities were {pct(g['by_field']['quantity'])} and "
+                    f"unit prices {pct(g['by_field']['unit_price'])} correct. A rule was then added that recognises a line total "
+                    f"equal to the net amount plus 5% and uses the net amount instead, and with this rule the accuracy becomes "
+                    f"{pct(lr['field_accuracy_digital_pdf_O3'])} on digital PDFs and {pct(lr['field_accuracy_scanned_O3'])} on "
+                    f"scans. The weakest group was {low} documents at {pct(langs[low])}."),
+         "a_pdf": pct(lr["field_accuracy_digital_pdf_O3"]), "a_scan": pct(lr["field_accuracy_scanned_O3"]),
+         "a_full": pct(lr["documents_fully_correct"]), "g_model": g["model"],
          "o3_verdict": ["not achieved", "partly achieved", "achieved"][met],
          "o3_verb": ["did not meet", "partly met", "met"][met],
          "o3_reach": ["fell short of", "came close to", "reached"][met],

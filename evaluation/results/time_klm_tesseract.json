@@ -8,6 +8,7 @@
     "M": 1.35
   },
   "extractor": "tesseract",
+  "fields_file": "extraction_fields_tesseract.csv",
   "processing_seconds_used": 1.13,
   "all": {
     "documents": 275,

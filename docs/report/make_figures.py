@@ -76,10 +76,10 @@ def extraction():
     ax.set_xlim(0, 112)
     ax.set_xlabel("Field-level accuracy (%), PDF and image documents")
     ax.text(-0.01, 1.02, "By format", transform=ax.transAxes, ha="right", fontsize=9, color="#666666")
-    ax.text(-0.01, 0.40, "By language", transform=ax.transAxes, ha="right", fontsize=9, color="#666666")
+    ax.text(-0.01, 0.445, "By language", transform=ax.transAxes, ha="right", fontsize=9, color="#666666")
     if len(runs) > 1:
         ax.legend([plt.Rectangle((0, 0), 1, 1, color=c) for _, _, c in runs], [n for n, _, _ in runs],
-                  loc="lower right", frameon=False, fontsize=9)
+                  loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=2, frameon=False, fontsize=9)
     tidy(ax)
     plt.tight_layout()
     plt.savefig(OUT / "fig_extraction.png")
