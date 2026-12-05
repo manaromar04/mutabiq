@@ -152,6 +152,8 @@ def main():
         "by_field": {f: acc(lambda r, f=f: r["field_group"] == f) for f in sorted({r["field_group"] for r in rows})},
         "documents_fully_correct": round(sum(all(v) for v in docs.values()) / len(docs), 4),
         "mean_seconds_per_document": round(sum(timings) / len(timings), 2),
+        # real calls only: answers from the cache and spreadsheets take almost no time
+        "mean_seconds_per_api_call": round(sum(t for t in timings if t > 0.5) / max(1, sum(1 for t in timings if t > 0.5)), 2),
     }
     prev = OUT / f"extraction_summary_{tag}.json"
     if summary["mean_seconds_per_document"] < 0.05 and prev.exists():
