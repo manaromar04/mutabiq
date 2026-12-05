@@ -29,7 +29,8 @@ from app.web.db import engine
 CACHE = Path(os.environ.get("MUTABIQ_CACHE", ".cache/extraction"))
 RESULTS = Path("evaluation/results")
 DATA = Path("data/synthetic")
-DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3.8-flash,gemini-3.7-flash,gemini-2.5-flash"
+# gemini-2.5-flash is left out on purpose: its free quota is kept for the live demo (MUTABIQ_GEMINI_MODEL on Render)
+DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash"
 
 
 def _log(msg):
@@ -171,7 +172,8 @@ def run(llm: str):
         saved = _restore_cache()
         from google import genai
         visible = {m.name.removeprefix("models/") for m in genai.Client(api_key=os.environ["GEMINI_API_KEY"]).models.list()}
-        ladder = [m for m in os.environ.get("MUTABIQ_EVAL_MODELS", DEFAULT_MODELS).split(",") if m in visible]
+        ladder = [m for m in os.environ.get("MUTABIQ_EVAL_MODELS", DEFAULT_MODELS).split(",")
+                  if m in visible and m != os.environ.get("MUTABIQ_GEMINI_MODEL")]
         _log(f"model order: {ladder}")
         total = len(_balanced_files())
         counts = {}
@@ -182,10 +184,17 @@ def run(llm: str):
                 break
         best = max(counts, key=counts.get)
         _log(f"scoring {best} on {counts[best]} of {total} invoices")
-        os.environ["MUTABIQ_GEMINI_MODEL"] = best
+        demo_model = os.environ.get("MUTABIQ_GEMINI_MODEL")
+        os.environ["MUTABIQ_GEMINI_MODEL"] = best          # only while scoring; the web app keeps its own model
         from evaluation import eval_extraction
         sys.argv = ["eval_extraction", "--llm", llm, "--cached-only"]
-        eval_extraction.main()
+        try:
+            eval_extraction.main()
+        finally:
+            if demo_model:
+                os.environ["MUTABIQ_GEMINI_MODEL"] = demo_model
+            else:
+                os.environ.pop("MUTABIQ_GEMINI_MODEL", None)
         summary = json.loads((RESULTS / f"extraction_summary_{llm}.json").read_text(encoding="utf-8"))
         times = json.loads(_get(f"times_{best}") or "{}")
         if times:
