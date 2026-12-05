@@ -151,18 +151,21 @@ def stats(db, business_id):
 
 
 @app.get("/", response_class=HTMLResponse)
-def dashboard(request: Request, status: str = "", user: User = Depends(current_user), db=Depends(get_db)):
-    q = select(InvoiceRow).where(InvoiceRow.business_id == user.business_id)
+def dashboard(request: Request, status: str = "", q: str = "", user: User = Depends(current_user), db=Depends(get_db)):
+    query = select(InvoiceRow).where(InvoiceRow.business_id == user.business_id)
     if status:
-        q = q.where(InvoiceRow.status == status)
-    invoices = db.scalars(q.order_by(InvoiceRow.id.desc()).limit(300)).all()
+        query = query.where(InvoiceRow.status == status)
+    if q.strip():
+        like = f"%{q.strip()}%"
+        query = query.where(InvoiceRow.invoice_number.ilike(like) | InvoiceRow.buyer_name.ilike(like) | InvoiceRow.issue_date.like(like))
+    invoices = db.scalars(query.order_by(InvoiceRow.id.desc()).limit(300)).all()
     pending = db.scalars(select(Document).where(Document.business_id == user.business_id,
                                                 Document.status.in_(["queued", "processing", "failed"]))
                          .order_by(Document.id.desc()).limit(20)).all()
     flags = {r.id: (sum(1 for v in r.results if v.severity == "fatal"), len(r.anomalies)) for r in invoices}
     from app.web.seed import SAMPLES
     return render(request, "dashboard.html", user, invoices=invoices, stats=stats(db, user.business_id),
-                  status=status, pending=pending, flags=flags, biz=db.get(Business, user.business_id), samples=SAMPLES,
+                  status=status, q=q, pending=pending, flags=flags, biz=db.get(Business, user.business_id), samples=SAMPLES,
                   extractor=service.LLM)
 
 
