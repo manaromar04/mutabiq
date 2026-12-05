@@ -40,5 +40,6 @@ Rules:
 - seller = the company issuing the document (From); buyer = the customer (Bill To).
   If a name is printed in both English and Arabic, return the first one printed.
 - *_address: the street line only; *_city: the city or emirate name, as printed.
-- lines: one entry per row of the item table, in order.
+- lines: one entry per row of the item table, in order. line_total is the line amount BEFORE VAT
+  (often labelled Amount or Net). If a row also shows VAT and a total including VAT, do not use that total.
 - confidence: for each field, your confidence from 0 to 1 that the value is read correctly."""
