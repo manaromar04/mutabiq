@@ -244,7 +244,8 @@ def phase1_edits(doc):
     for p in doc.paragraphs:
         for r in p.runs:
             if "[Dr. Name]" in r.text:
-                r.text = r.text.replace("[Dr. Name]", C.SUPERVISOR)
+                r.text = (r.text.replace("[Dr. Name]", C.SUPERVISOR)
+                          .replace("provided during the planning of this project", "provided throughout this project"))
             if r.text.startswith("Analysing this process"):
                 r.text = r.text.replace("Analysing", "Analyzing", 1)
 
