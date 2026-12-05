@@ -257,13 +257,13 @@ def main(src, out):
     doc = Document(src)
     body = doc.element.body
     phase1_edits(doc)
+    values = project_values()
     P = doc.paragraphs
     find = lambda start: next(p for p in P if p.text.startswith(start))  # noqa: E731
-    values = project_values()
 
     # abstract and acknowledgement
     ab = find("From 1 July 2027, UAE businesses")
-    ab._p.addnext(para(C.ABSTRACT))
+    ab._p.addnext(para(fill(C.ABSTRACT, values, {})))
     ab._p.getparent().remove(ab._p)
     ack = find("Disclosure of generative AI use")
     ack._p.addnext(para(C.ACK_AI))
