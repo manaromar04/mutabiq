@@ -80,9 +80,10 @@ class SpreadsheetExtractor:
 
 # ------------------------------------------------------------------ Gemini
 class GeminiExtractor:
-    def __init__(self, model: str | None = None):
+    def __init__(self, model: str | None = None, retries: int | None = None):
         self.model = model or os.environ.get("MUTABIQ_GEMINI_MODEL", "gemini-3.8-flash")
         self.name = f"gemini:{self.model}"
+        self.retries = retries if retries is not None else int(os.environ.get("MUTABIQ_GEMINI_RETRIES", "3"))
 
     def extract(self, path: Path) -> dict:
         return _cached(self.name.replace(":", "_"), path, lambda: self._call(path))
@@ -92,18 +93,17 @@ class GeminiExtractor:
         from google.genai import types
         client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
         part = types.Part.from_bytes(data=path.read_bytes(), mime_type=MIME[path.suffix.lower()])
-        for attempt in range(6):
+        for attempt in range(self.retries):
             try:
                 r = client.models.generate_content(
                     model=self.model, contents=[part, PROMPT],
                     config=types.GenerateContentConfig(response_mime_type="application/json",
                                                        response_schema=EXTRACTION_SCHEMA, temperature=0))
                 return json.loads(r.text)
-            except Exception as e:  # rate limits on the free tier: wait and retry
-                if attempt == 5:
+            except Exception:  # rate limits on the free tier: wait and retry
+                if attempt == self.retries - 1:
                     raise
                 time.sleep(min(60, 5 * 2 ** attempt))
-                last = e
 
 
 # ------------------------------------------------------------------ Claude
