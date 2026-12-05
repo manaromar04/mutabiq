@@ -40,8 +40,11 @@ def warm_samples():
         from app.extraction.extractors import GeminiExtractor, is_cached
         from app.web.seed import SAMPLES, sample_path
         ex = GeminiExtractor(retries=1)
-        for doc_id, _ in SAMPLES:
-            p = sample_path(doc_id)
+        from pathlib import Path
+        files = [sample_path(doc_id) for doc_id, _ in SAMPLES]
+        files += sorted(Path("data/presentation").glob("*"))      # the presentation set (data_generator/presentation_set.py)
+        for p in files:
+            doc_id = p.name
             if p.suffix.lower() not in (".pdf", ".jpg", ".jpeg", ".png"):
                 continue
             for attempt in range(8):                 # the free tier allows only a few requests per minute
