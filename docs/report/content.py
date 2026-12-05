@@ -11,19 +11,20 @@ PROGRAMME = "Information Systems: E-Business Management"
 SUPERVISOR = "Dr. Elfadil Abdalla Mohamed Abdalla"
 
 ABSTRACT = (
-    "From 1 July 2027, UAE businesses with annual revenue below AED 50 million must issue business-to-business invoices "
-    "as structured PINT AE e-invoices through an Accredited Service Provider, yet most small and medium enterprises (SMEs) "
-    "still invoice from Word, Excel or paper, in Arabic and English. This project designed, built and evaluated Mutabiq, a "
-    "web-based system that reads invoices from PDFs, images and spreadsheets, maps them to the PINT AE data model, validates "
-    "them with the official PINT AE 1.0.4 Schematron rules and 20 UAE-specific checks, flags duplicates and unusually large "
-    "amounts, and sends anything uncertain to a reviewer before UBL XML is released. The project followed Design Science "
-    "Research with two-week sprints, and the system was deployed online with FastAPI, PostgreSQL and Docker. It was evaluated "
-    "on a synthetic bilingual dataset of 312 invoices and credit notes with 83 planted errors. Validation caught all 62 "
-    "planted rule errors (the official rules alone caught 54), anomaly detection reached 0.90 precision and 0.857 recall, and "
-    "validating one invoice took 6.7 ms on average. A Tesseract OCR baseline reached only 28.6% field accuracy on PDFs and "
-    "images, while the Gemini-based extractor reached {g_pdf} on digital and {g_scan} on scanned invoices. A Keystroke-Level "
-    "Model estimate puts the time to process an invoice with Mutabiq at {o6_red} less than re-keying it by hand. The results show that official "
-    "validation combined with LLM extraction and a short human review step is a workable route for SMEs to meet the mandate."
+    "From 1 July 2027, UAE businesses with an annual revenue below AED 50 million have to issue their business-to-business "
+    "invoices as structured PINT AE e-invoices through an Accredited Service Provider, and the majority of small and medium "
+    "enterprises (SMEs) still invoice from Word, Excel or paper, in Arabic and English. This project designed, built and "
+    "evaluated Mutabiq, a web-based system that reads invoices from PDFs, images and spreadsheets and maps them to the PINT AE "
+    "data model; the invoices are then validated with the official PINT AE 1.0.4 Schematron rules and 20 UAE-specific checks, "
+    "duplicates and unusually large amounts are flagged, and anything uncertain is sent to a reviewer before the UBL XML is "
+    "released. Design Science Research with two-week sprints was followed and the system was deployed online with FastAPI, "
+    "PostgreSQL and Docker. Mutabiq was evaluated on a synthetic bilingual dataset of 312 invoices and credit notes with 83 "
+    "planted errors. All 62 planted rule errors were caught (the official rules alone caught 54), anomaly detection reached "
+    "0.90 precision and 0.857 recall, and validating one invoice took 6.7 ms on average. A Tesseract OCR baseline only reached "
+    "28.6% field accuracy on PDFs and images, while the Gemini-based extractor reached {g_pdf} on digital and {g_scan} on "
+    "scanned invoices. Using a Keystroke-Level Model estimate, processing an invoice with Mutabiq takes {o6_red} less time than "
+    "re-keying it by hand. Hence, official validation combined with LLM extraction and a short human review is a workable "
+    "route for SMEs to meet the mandate."
 )
 
 ACK_AI = (
@@ -37,24 +38,23 @@ ACK_AI = (
 )
 
 CH4_ARCH_NOTE = (
-    "This is the architecture as it was designed in Phase One. Some parts were simplified during implementation, mainly "
-    "the front end, the task queue and the file storage, and Section 5.2 explains each change and the reason for it."
+    "This is the architecture as it was designed in Phase One. A few parts were simplified when the system was built, "
+    "mainly the front end, the task queue and the file storage, and each change is explained with its reason in Section 5.2."
 )
 
 CH5 = [
     ("chapter", "Chapter Five: Implementation and Development"),
-    ("p", "This chapter describes how the design from Chapter Four was built into a working system. It covers the "
-          "environment and tools that were used, how and why the design changed during the sprints, the main components "
-          "and their configuration, how they were put together, and the problems that came up along the way and how they "
-          "were solved."),
+    ("p", "This chapter explains how the design in Chapter Four was turned into a working system. The tools and environment "
+          "are described first, then what changed from the design during the sprints and why, how each component was "
+          "configured and how the components were put together, and the problems that came up along the way."),
 
     ("h2", "5.1 Implementation Environment"),
-    ("p", "The system was developed on a laptop and in a cloud Linux workspace, and every change was kept in a GitHub "
-          "repository (Appendix A). No GPU was needed at any point, since reading PDFs and images is done by an external "
-          "model and the rest of the pipeline is light enough to run on a single CPU. The deployed system runs on two free "
-          "managed cloud services, Render for the application and Neon for the database, so there was no network equipment "
-          "or server to configure, and all traffic between the user, the application and the database is encrypted with "
-          "TLS. {tab:env} lists the environment that was used."),
+    ("p", "Mutabiq was developed on a laptop and in a cloud Linux workspace and every change was kept in a GitHub "
+          "repository (Appendix A). A GPU wasn't needed at any stage; reading PDFs and images is done by an external model "
+          "and the rest of the pipeline is light enough to run on 1 CPU. The deployed system runs on 2 free managed cloud "
+          "services, Render for the application and Neon for the database, so there was no server or network equipment to "
+          "configure, and the traffic between the user, the application and the database is encrypted with TLS. The "
+          "environment is listed in {tab:env}."),
     ("table:env", "Implementation environment", ["Category", "Used in Mutabiq", "Purpose"], [
         ["Hardware", "Laptop with 16 GB RAM; cloud Linux container", "Development, testing, dataset generation and evaluation"],
         ["Operating system", "Debian-based Linux in the Docker image", "Same environment for development, tests and deployment"],
@@ -66,24 +66,24 @@ CH5 = [
         ["Machine learning", "scikit-learn Isolation Forest [27]", "Detecting unusually large invoices"],
         ["Security", "PBKDF2-HMAC-SHA256 password hashing [28]; Fernet file encryption [29]; signed session cookies", "Protecting accounts and stored documents"],
         ["Synthetic data", "Faker, ReportLab, arabic-reshaper, python-bidi, OpenCV", "Generating bilingual invoices, scans and photos"],
-        ["Cloud and deployment", "Docker; Render web service, Frankfurt region [30]; GitHub Actions", "Hosting the live demo and running the extraction evaluation"],
+        ["Cloud and deployment", "Docker; Render web service, Frankfurt region [30]", "Hosting the live demo and running the extraction evaluation"],
         ["Testing", "pytest; Playwright", "Automated tests and screenshots of the interface"],
         ["Version control", "Git and GitHub", "Source code history"],
     ], [1.3, 2.9, 2.3]),
 
     ("h2", "5.2 Implementation Approach"),
-    ("p", "The work followed the sprint plan in Section 3.7, with each sprint delivering one stage of the pipeline that could "
-          "be tested on the dataset before the next one was started. The order was changed slightly from the plan. Running "
-          "the official PINT AE rules was done first, before extraction, because it was the risk rated most likely in Table 8 "
-          "and if the Schematron files couldn't be run from Python the whole validation design would have to change. Once the "
-          "rules were running, the synthetic dataset was generated, then the UAE checks and anomaly detection were added and "
-          "measured, and only after that were extraction, the web application and the deployment built. The commit history "
-          "in the repository records this order, and since validation was working early, every later stage could be tested "
-          "on whether it produced an invoice that actually passes the official rules."),
-    ("p", "Some parts of the design in Chapter Four were simplified or changed while building them. {tab:changes} lists each "
-          "change and the reason for it. Most of them come from two facts that became clear during the sprints: the project "
-          "is built and maintained by one person, and the live demo has to run on free hosting with a single instance and "
-          "no permanent disk."),
+    ("p", "The sprint plan in Section 3.7 was followed, and each sprint delivered one stage of the pipeline that was tested "
+          "on the dataset before the next stage was started. The order was changed slightly. Running the official PINT AE "
+          "rules was done first, before extraction, since it was the risk rated most likely in Table 8; if the Schematron "
+          "files couldn't run from Python the whole validation design would have had to change. When the rules were running, "
+          "the synthetic dataset was generated, the UAE checks and anomaly detection were added and measured, and only after "
+          "that were extraction, the web application and the deployment built. This order is recorded in the commit history "
+          "of the repository. Since validation was working early, every later stage could be tested on whether it produced "
+          "an invoice that actually \"passes\" the official rules."),
+    ("p", "Some parts of the Chapter Four design were simplified or changed while they were being built and each change is "
+          "listed in {tab:changes} with its reason. There are two facts behind the majority of these changes: the system is "
+          "built and maintained by one person, and the live demo has to run on free hosting with a single instance and no "
+          "permanent disk."),
     ("table:changes", "Changes between the design and the implementation", ["Part", "Design (Chapter 4)", "Implemented", "Reason"], [
         ["Front end", "React single-page application", "Server-rendered pages with FastAPI and Jinja2",
          "The screens are mainly forms and tables, so one Python codebase is simpler to build and maintain alone; Arabic right-to-left layout is set with one attribute on the page"],
@@ -104,8 +104,8 @@ CH5 = [
     ], [1.1, 1.4, 1.8, 2.2]),
 
     ("h2", "5.3 Configuration and Development"),
-    ("p", "This section goes through the main components in the order an invoice passes through them. {tab:code} shows how the "
-          "code is organised. The full source code is in the repository and only short descriptions are given here."),
+    ("p", "The main components are described below in the order an invoice passes through them, and the way the code is "
+          "organised is shown in {tab:code}. Only short descriptions are given here; the full source code is in the repository."),
     ("table:code", "Structure of the source code", ["Folder", "Responsibility", "Lines of Python"], [
         ["app (models, mapping, profile, anomaly, pipeline)", "Internal invoice model, PINT AE XML mapping, business profile, anomaly detection, pipeline", "{core}"],
         ["app/extraction", "Spreadsheet, Gemini, Claude and Tesseract extractors; normalisation of digits, dates and amounts", "{extraction}"],
@@ -113,70 +113,69 @@ CH5 = [
         ["app/web", "Web application: pages, roles, upload, review, export, readiness report, audit, database tables", "{web}"],
         ["data_generator", "Synthetic invoice dataset with ground truth and planted errors", "{generator}"],
         ["evaluation", "Scripts that measure objectives O3, O4, O5 and performance", "{evaluation}"],
-        ["tests", "58 automated tests", "{tests}"],
+        ["tests", "60 automated tests", "{tests}"],
     ], [1.9, 3.6, 1.0]),
 
     ("h3", "5.3.1 Synthetic dataset"),
-    ("p", "The dataset is not used to train any model. It exists because measuring accuracy needs documents whose correct "
-          "values are known in advance, and real SME invoices can't be used since they contain confidential business and "
-          "personal data (Section 1.6). The generator creates 12 invented seller SMEs and 40 customers, and produces 25 "
-          "documents per seller plus 12 duplicate uploads, giving 312 documents in total. Each document is drawn with one of 8 "
-          "PDF layouts in English, Arabic or both, or written as an Excel invoice, and part of the PDFs are then turned into "
-          "simulated scans and phone photos with OpenCV by adding blur, noise, rotation and perspective. Arabic text is shaped "
-          "and ordered with arabic-reshaper and python-bidi, since ReportLab doesn't join Arabic letters on its own, and some "
-          "layouts print amounts with Eastern Arabic digits."),
-    ("p", "For every document a JSON file records each field exactly as it is printed, and a list records the 83 errors that "
-          "were planted on purpose: wrong VAT, totals that don't add up, wrong line totals, missing or malformed buyer TRNs, "
-          "due dates before the issue date, unusually large amounts and duplicates. The errors are printed on the document "
-          "itself, so the extractor is expected to copy a wrong VAT amount as it is and leave it to validation to catch. The "
-          "generator uses a fixed random seed, which means the same dataset can be rebuilt by anyone from the repository. "
-          "The final composition is 180 English, 52 Arabic and 80 bilingual documents; 167 digital PDFs, 76 scans, 44 phone "
-          "photos and 25 Excel files; 295 tax invoices and 17 tax credit notes."),
+    ("p", "The dataset is not used to train a model. It is needed because accuracy can only be measured on documents whose "
+          "correct values are known in advance, and real SME invoices can't be used since they hold confidential business and "
+          "personal data (Section 1.6). The generator creates 12 invented seller SMEs and 40 customers, with 25 documents for "
+          "each seller plus 12 duplicate uploads, which gives 312 documents. Each document is drawn with one of 8 PDF layouts "
+          "in English, Arabic or both, or written as an Excel invoice, and part of the PDFs are turned into simulated scans "
+          "and phone photos with OpenCV by adding blur, noise, rotation and perspective. Since ReportLab doesn't join Arabic "
+          "letters on its own, Arabic text is shaped and ordered with arabic-reshaper and python-bidi first, and some of the "
+          "layouts print amounts in Eastern Arabic digits."),
+    ("p", "A JSON file is kept for every document with each field exactly as it is printed, together with a list of the 83 "
+          "errors that were planted on purpose: wrong VAT, totals that don't add up, wrong line totals, missing or malformed "
+          "buyer TRNs, due dates before the issue date, unusually large amounts and duplicates. The errors are printed on the "
+          "document itself, so if the VAT amount is wrong the extractor should copy it as it is and validation will catch it. "
+          "A fixed random seed is used, which means anyone can rebuild the same dataset from the repository. In the end the "
+          "dataset has 180 English, 52 Arabic and 80 bilingual documents; 167 digital PDFs, 76 scans, 44 phone photos and 25 "
+          "Excel files; and 295 tax invoices with 17 tax credit notes."),
 
     ("h3", "5.3.2 Extraction and normalisation"),
-    ("p", "Excel invoices are already structured, so they are read cell by cell with openpyxl and no model is involved. For "
-          "PDFs and images the file is sent to the Gemini API together with a prompt and a JSON schema of 20 header fields and "
-          "the line items, and the model is asked to return only that JSON with a confidence value for each field [26]. The "
-          "prompt tells the model to copy values exactly as printed, including mistakes, and the temperature is set to 0 so "
-          "that the same document gives the same answer. Any field with a confidence below 0.85 is sent to the reviewer. "
-          "Answers are cached on disk under the SHA-256 hash of the file, so the evaluation can be rerun without paying for "
-          "the same call twice, and calls are retried with a growing wait when the free tier's rate limit is reached. "
-          "Tesseract with the Arabic and English language data is kept as the fallback when no API key is set, and it is also "
-          "the baseline that Gemini is compared with in Chapter Six."),
-    ("p", "The raw values then go through normalisation: Eastern Arabic digits are converted to Western digits, dates in "
-          "several formats are converted to ISO dates, amounts with thousands separators become decimals, TRNs are reduced to "
-          "their digits, and the city in an address is mapped to the emirate code that PINT AE requires. The result is one "
-          "internal Invoice object, defined with Pydantic, which is the same for every extractor."),
+    ("p", "Excel invoices are already structured, so they are read cell by cell with openpyxl and no model is involved. A PDF "
+          "or an image is sent to the Gemini API with a prompt and a JSON schema of 20 header fields and the line items, and "
+          "the model has to return only that JSON with a confidence value for each field [26]. The prompt asks the model to "
+          "copy values exactly as they are printed, mistakes included, and the temperature is set to 0 so the same document "
+          "gives the same answer. Any field with a confidence below 0.85 goes to the reviewer. Answers are saved under the "
+          "SHA-256 hash of the file, in the database as well as on disk, in order to not pay for the same call twice, and when "
+          "the free tier's rate limit is reached the call is retried after a growing wait. If Gemini can't be reached, "
+          "Tesseract with the Arabic and English language data is used instead and the invoice goes to review; Tesseract is "
+          "also the baseline that Gemini is compared with in Chapter Six."),
+    ("p", "The raw values are then normalised. Eastern Arabic digits are converted to Western digits, dates in different "
+          "formats become ISO dates, amounts with thousands separators become decimals, TRNs are reduced to their digits and "
+          "the city in an address is mapped to the emirate code that PINT AE requires. The result is one internal Invoice "
+          "object, defined with Pydantic, and it is the same whichever extractor was used."),
 
     ("h3", "5.3.3 Business profile"),
-    ("p", "While the dataset was being validated, it became clear that a clean invoice from a small business is often "
-          "rejected by the official rules for details that it simply doesn't print, such as the trade licence number, the "
-          "bank account used for payment, the seller's street address and a due date. Asking the user to type these on every "
-          "invoice would defeat the purpose, so a business profile was added. The owner enters the details once, and the "
-          "pipeline fills them in only when the document doesn't have them; every filled value is recorded so the reviewer "
-          "can see what came from the profile and what came from the document."),
+    ("p", "When the dataset was being validated, a clean invoice from a small business was often rejected by the official "
+          "rules for details it simply doesn't print, such as the trade licence number, the bank account for payment, the "
+          "seller's street address and a due date. If the user had to type these on every invoice it would defeat the purpose "
+          "of the system, so a business profile was added. The owner enters the details once and they are filled in only when "
+          "the document doesn't have them; each filled value is recorded, so the reviewer will be able to see what came from "
+          "the profile and what came from the document."),
 
     ("h3", "5.3.4 Mapping to PINT AE"),
-    ("p", "The Invoice object is written as UBL 2.1 XML, as an Invoice for type code 380 or a CreditNote for type code 381, "
-          "with the PINT AE customisation identifier urn:peppol:pint:billing-1@ae-1. Parties, tax breakdown, totals and lines "
-          "are mapped to the business terms of the specification [6], and the seller and buyer electronic addresses are "
-          "built from their TRNs. PINT AE also needs an HS code for goods and a service code for services on every line; "
-          "since SME invoices almost never show these, a placeholder is used and a warning asks the user to add the real code. "
-          "{fig:xml} shows part of a generated file."),
+    ("p", "The Invoice object is written as UBL 2.1 XML, an Invoice for type code 380 or a CreditNote for type code 381, with "
+          "the PINT AE customisation identifier urn:peppol:pint:billing-1@ae-1. Parties, the tax breakdown, totals and lines "
+          "are mapped to the business terms of the specification [6] and the electronic addresses of the seller and buyer are "
+          "built from their TRNs. PINT AE also needs an HS code for goods and a service code for services on every line; SME "
+          "invoices almost never show these, so a placeholder is used and a warning asks the user to add the real code. Part "
+          "of a generated file is shown in {fig:xml}."),
     ("fig", F + "06_xml.png", 6.0, "Part of a PINT AE UBL invoice generated by Mutabiq", "xml"),
 
     ("h3", "5.3.5 Validation"),
-    ("p", "The official rules come from the PINT AE 1.0.4 release as Schematron files [6]. Schematron rules for UBL use XSLT "
-          "2.0, which the standard Python XML library can't run, so the files were compiled to XSLT once and are run with "
-          "SaxonC through the saxonche package [25]. The output report is read back, each failed rule becomes a validation "
-          "result with its rule identifier, its severity and its message, and the message is cleaned of the rule prefix so "
-          "that it reads as a sentence. Since the rule files are loaded from a folder, a new version of PINT AE can be adopted "
-          "by replacing that folder (NFR8)."),
-    ("p", "The official rules check the XML, but they can't know whether the TRN belongs to the business using the system, "
-          "or whether a due date before the issue date makes sense. Mutabiq adds 20 UAE checks for this, listed in {tab:checks}. "
-          "Each check either blocks the export (fatal) or asks the user to look (warning), and each one names the field it "
-          "concerns and explains the problem in plain language, for example \"Line 1: 21 × 15.38 = 322.98, but the invoice "
-          "shows 307.60.\""),
+    ("p", "The official rules come from the PINT AE 1.0.4 release as Schematron files [6]. Schematron rules for UBL are "
+          "written in XSLT 2.0, which the standard Python XML library can't run, so the files were compiled to XSLT once and "
+          "are run with SaxonC through the saxonche package [25]. The report that comes back is read and each failed rule "
+          "becomes a validation result with its rule identifier, severity and message; the rule prefix is removed from the "
+          "message so it reads as a sentence. The rule files are loaded from a folder, hence a new version of PINT AE can be "
+          "adopted by replacing that folder (NFR8)."),
+    ("p", "The official rules check the XML, but they can't know whether a TRN belongs to the business using the system or "
+          "whether a due date before the issue date makes sense. For this Mutabiq adds 20 UAE checks, listed in {tab:checks}. "
+          "A check either blocks the export (fatal) or asks the user to look (warning), and it names the field and explains "
+          "the problem in plain language, for example \"Line 1: 21 × 15.38 = 322.98, but the invoice shows 307.60.\""),
     ("table:checks", "UAE-specific checks", ["Group", "Checks"], [
         ["Parties", "UAE-01 seller TRN format; UAE-02 buyer TRN present; UAE-03 buyer TRN format (15 digits, starts with 1, ends with 03); UAE-04 seller and buyer differ; UAE-05 seller matches the business profile; UAE-06 buyer TRN matches the saved customer; UAE-07 seller trade licence present"],
         ["Dates", "UAE-08 issue date not in the future; UAE-09 issue date after VAT started in 2018; UAE-10 due date not before issue date"],
@@ -185,35 +184,36 @@ CH5 = [
     ], [1.1, 5.4]),
 
     ("h3", "5.3.6 Anomaly detection"),
-    ("p", "Two detectors look for invoices that are valid in format but wrong in business terms. The duplicate detector is "
-          "rule-based: an invoice is a duplicate when the same seller TRN and invoice number were seen before, or, in case the "
-          "number was misread, when the seller, buyer, date and total are all the same as an earlier invoice. The second "
-          "detector uses Isolation Forest [20], [27] to find unusually large invoices. Each invoice is described by three "
-          "numbers computed from the business's own history: how far its total is from the seller's usual total, how far its "
-          "largest quantity is from the usual quantity of that item, and its number of lines. A model with 200 trees is "
-          "trained on the history and scores the new invoice, and an invoice is flagged when the score is below -0.6. Isolation "
-          "Forest also flags invoices that are unusually small, which are not a risk for the business, so a flag also needs "
-          "the total or a quantity to be clearly above normal. The detector waits until there are at least 15 invoices in the "
-          "history, since below that there is no \"normal\" to compare with."),
+    ("p", "There are 2 detectors for invoices that are valid in format but wrong in business terms. The duplicate detector is "
+          "rule-based. An invoice is a duplicate when the same seller TRN and invoice number were seen before, or, in case the "
+          "number was misread, when the seller, buyer, date and total all match an earlier invoice. The second detector uses "
+          "Isolation Forest [20], [27], an unsupervised machine learning method that isolates records which are easy to "
+          "separate from the rest, in order to find unusually large invoices. Each invoice is described by 3 numbers taken "
+          "from the business's own history: how far its total is from the seller's usual total, how far its largest quantity "
+          "is from the usual quantity of that item, and its number of lines. A model with 200 trees is trained on the history "
+          "and scores the new invoice, and the invoice is flagged when the score is below -0.6. Isolation Forest also flags "
+          "unusually small invoices, which aren't a risk for the business, so the total or a quantity also has to be clearly "
+          "above normal. The detector waits until at least 15 invoices are in the history since below that there is no "
+          "\"normal\" to compare with."),
 
     ("h3", "5.3.7 Review and the web application"),
-    ("p", "An invoice is approved automatically only when it has no fatal error, no anomaly and no field below the confidence "
-          "threshold, and everything else goes to the review queue. {fig:dashboard} shows the invoice list, where the user uploads "
-          "files and sees the status of each invoice. The review screen in {fig:review} puts the original document next to the "
-          "extracted fields; fields that failed a rule are outlined in red with the explanation under them, and the Approve "
-          "button stays disabled while a fatal error remains. When the reviewer corrects a value and saves, the invoice is "
-          "validated again with the same code, and {fig:fixed} shows the same invoice once the due date has been corrected. "
-          "Every correction is saved with the old and new value, and every upload, correction, approval and rejection is "
-          "written to the audit log."),
+    ("p", "An invoice is only approved automatically when it has no fatal error, no anomaly and no field below the confidence "
+          "threshold, and every other invoice goes to the review queue. The invoice list in {fig:dashboard} is where the user "
+          "uploads files and sees the status of each invoice. On the review screen in {fig:review} the original document sits "
+          "next to the extracted fields; a field that failed a rule is outlined in red with the explanation under it and the "
+          "Approve button stays disabled while a fatal error is left. When the reviewer corrects a value and saves, the "
+          "invoice is validated again with the same code, and {fig:fixed} shows the same invoice after the due date was "
+          "corrected. Every correction is saved with its old and new value and each upload, correction, approval and "
+          "rejection is written to the audit log."),
     ("fig", F + "02_dashboard.png", 6.2, "Invoice list with upload, status filters, search and export", "dashboard"),
     ("fig", F + "03_review_errors.png", 5.4, "Review screen of an invoice with a missing customer TRN", "review"),
     ("fig", F + "05_review_after_fix.png", 5.4, "The same review screen after a correction, with no errors left", "fixed"),
-    ("p", "The interface can be switched to Arabic at any time, and the whole page is then mirrored from right to left, as "
-          "{fig:arabic} shows. The messages of the official rules stay in English, since they come from the specification files. "
-          "The readiness report in {fig:readiness} shows the share of invoices that are valid and approved, the errors that occur "
-          "most often, any unusual activity, and what to do next before the deadline. The other pages are the customer list, "
-          "the business profile and the audit trail; approved invoices can be downloaded as XML one by one or together as a "
-          "ZIP file."),
+    ("p", "The interface can be switched to Arabic at any time and the whole page is then mirrored from right to left, as in "
+          "{fig:arabic}. The messages of the official rules stay in English since they come from the specification files. "
+          "The readiness report in {fig:readiness} gives the share of invoices that are valid and approved, the errors that "
+          "happen most often, any unusual activity and what to do next before the deadline. The other pages are the customer "
+          "list, the business profile and the audit trail, and approved invoices can be downloaded as XML one at a time or "
+          "together in a ZIP file. For presentations, an owner can also reset the demo data to the state it started in."),
     ("fig", F + "12_review_ar.png", 5.4, "Review screen in Arabic with right-to-left layout", "arabic"),
     ("fig", F + "07_readiness.png", 6.2, "Readiness report for the demo business", "readiness"),
 
@@ -221,122 +221,121 @@ CH5 = [
     ("bullets", [
         ("Passwords: ", "stored as PBKDF2-HMAC-SHA256 hashes with a random salt and 200,000 iterations, following the OWASP "
                         "password storage guidance [28]."),
-        ("Sessions: ", "a signed session cookie that expires after 8 hours, marked Secure when the site is served over HTTPS; "
-                       "after 5 wrong passwords an account is locked for 5 minutes."),
-        ("Roles and data separation: ", "every page checks the user's role (owner, reviewer or administrator), and every "
-                                         "invoice is looked up together with the user's business, so a user of one business "
-                                         "gets \"not found\" for another business's invoices (NFR1)."),
-        ("Files: ", "only PDF, JPG, PNG and XLSX files up to 10 MB are accepted, and they are encrypted with Fernet [29] "
-                    "before being stored (NFR2)."),
-        ("Secrets: ", "the database password, the session key, the file encryption key and the Gemini API key are kept as "
-                      "environment variables on Render and as a GitHub Actions secret, and none of them is in the source code."),
-        ("Export: ", "the XML can only be downloaded for an approved invoice, and an invoice can only be approved when no fatal "
-                     "rule fails (NFR3)."),
+        ("Sessions: ", "signed session cookie that expires after 8 hours and is marked Secure when the site is served over "
+                       "HTTPS; after 5 wrong passwords the account is locked for 5 minutes."),
+        ("Roles and data separation: ", "every page checks the user's role (owner, reviewer or administrator) and an "
+                                         "invoice is always looked up together with the user's business, so a user from "
+                                         "another business gets \"not found\" (NFR1)."),
+        ("Files: ", "only PDF, JPG, PNG and XLSX files up to 10 MB are accepted and they are encrypted with Fernet [29] "
+                    "before they are stored (NFR2)."),
+        ("Secrets: ", "the database password, session key, file encryption key and Gemini API key are kept as environment "
+                      "variables on Render; none of them is in the source code."),
+        ("Export: ", "XML can only be downloaded for an approved invoice and an invoice can only be approved when no fatal rule "
+                     "fails (NFR3)."),
     ]),
 
     ("h3", "5.3.9 Deployment"),
-    ("p", "The Dockerfile builds one image on a slim Python 3.12 base with Tesseract, its Arabic language data and Poppler "
-          "installed, and starts the application with Uvicorn. Render builds this image from the GitHub repository and runs "
-          "it as a web service with an HTTPS address [30], and the application connects to the Neon PostgreSQL database over "
-          "TLS [31]. When it starts in demo mode, the application creates the tables and a demo business with its profile, "
-          "two demo accounts (owner and reviewer) and a history of earlier invoices, so the anomaly detector and the readiness "
-          "report have something to work with from the first visit. The extraction evaluation is run by a GitHub Actions "
-          "workflow, which reads the API key from a repository secret, runs the evaluation on all documents and saves the "
-          "results and the answer cache back to the repository."),
+    ("p", "The Dockerfile builds one image on a slim Python 3.12 base with Tesseract, its Arabic language data and Poppler, "
+          "and starts the application with Uvicorn. Render builds this image from the GitHub repository and runs it as a web "
+          "service with an HTTPS address [30], and the application connects to the Neon PostgreSQL database over TLS [31]. "
+          "When it starts in demo mode the tables are created with a demo business, its profile, 2 demo accounts (owner and "
+          "reviewer) and a history of earlier invoices, so the anomaly detector and the readiness report have something to "
+          "work with from the first visit. The sample invoices of the demo are read by Gemini once in the background and the "
+          "answers are kept, so clicking a sample later is instant and doesn't use the API quota. The extraction evaluation "
+          "was also run on this server, as Section 5.5 explains."),
 
     ("h2", "5.4 Integration"),
-    ("p", "{fig:arch} shows how the components were put together in the deployed system. When a file is uploaded, the web "
-          "application encrypts and stores it, writes an audit entry and hands the document to a background task, so the page "
-          "returns straight away. The background task runs the pipeline: it picks the extractor from the file type, builds "
-          "the Invoice object, applies the business profile, writes the UBL XML, runs the official rules and the UAE checks, "
-          "and runs anomaly detection against the business's earlier invoices loaded from the database. The extracted fields "
-          "with their confidence, the validation results, the anomalies and the XML are then saved, and the invoice gets its "
-          "status."),
+    ("p", "The way the components were put together in the deployed system is shown in {fig:arch}. When a file is uploaded "
+          "the web application encrypts and stores it, writes an audit entry and hands the document to a background task, so "
+          "the page returns straight away. The background task runs the pipeline; the extractor is picked from the file type, "
+          "the Invoice object is built and the business profile is applied, the UBL XML is written, the official rules and the "
+          "UAE checks are run, and anomaly detection compares the invoice with the business's earlier invoices from the "
+          "database. The extracted fields with their confidence, the validation results, the anomalies and the XML are then "
+          "saved and the invoice gets its status."),
     ("fig", F + "fig_deployed_architecture.png", 6.5, "Deployed architecture of Mutabiq", "arch"),
-    ("p", "Three decisions kept the integration simple. First, the Invoice object is the only thing that passes between "
-          "stages, so an extractor can be replaced without touching validation, which is how Gemini, Claude, Tesseract and "
-          "the spreadsheet reader all fit behind the same interface. Second, the web application, the re-check after a "
-          "correction and the evaluation scripts all call the same check_invoice function, which means the results in "
-          "Chapter Six measure exactly the code that users run. Third, the system stops at a validated XML file; sending it to "
-          "an Accredited Service Provider is outside the scope (Section 1.6), so the ZIP export is the point where Mutabiq "
-          "hands over to the ASP."),
+    ("p", "Three decisions kept the integration simple. The Invoice object is the only thing passed between stages, so an "
+          "extractor can be replaced without touching validation, and this is how Gemini, Claude, Tesseract and the "
+          "spreadsheet reader all sit behind the same interface. The web application, the re-check after a correction and "
+          "the evaluation scripts all call the same check_invoice function, which means the results in Chapter Six measure "
+          "the exact code that users run. Lastly, the system stops at a validated XML file. Sending it to an Accredited "
+          "Service Provider is outside the scope (Section 1.6), so the ZIP export is where Mutabiq hands over to the ASP."),
 
     ("h2", "5.5 Implementation Challenges"),
-    ("p", "**Running the official rules.** The Schematron files need an XSLT 2.0 processor, and lxml only supports XSLT 1.0. "
-          "This was solved in the first sprint by compiling the rules and running them with SaxonC, and the test suite runs "
-          "all 30 example files published with PINT AE 1.0.4 to confirm that each of them passes."),
-    ("p", "**Clean invoices failing validation.** Running the real rules on realistic documents showed requirements that "
-          "were missed when reading the specification. Clean invoices failed because they didn't print a trade licence or "
-          "IBAN, which led to the business profile in Section 5.3.3. Later, while testing the demo, a clean Excel invoice "
-          "still failed rules ibr-143-ae and ibr-144-ae, which require an address line, a city and an emirate for both "
-          "parties, so address extraction and a city-to-emirate mapping were added. Since then all 229 clean documents produce "
-          "valid PINT AE."),
+    ("p", "**Running the official rules.** The Schematron files need an XSLT 2.0 processor and lxml only supports XSLT 1.0. "
+          "This was solved in the first sprint by compiling the rules and running them with SaxonC, and all 30 example files "
+          "published with PINT AE 1.0.4 are run in the test suite to confirm each one of them passes."),
+    ("p", "**Clean invoices failing validation.** When the real rules were run on realistic documents they showed requirements "
+          "that were missed when the specification was read. Clean invoices failed because they didn't print a trade licence "
+          "or IBAN, which led to the business profile in Section 5.3.3. Later, while the demo was being tested, a clean Excel "
+          "invoice still failed rules ibr-143-ae and ibr-144-ae, which require an address line, a city and an emirate for "
+          "both parties, so address extraction and a city-to-emirate mapping were added. Since then all 229 clean documents "
+          "produce valid PINT AE."),
     ("p", "**Arabic in generated documents.** ReportLab draws Arabic letters unjoined and from left to right, so the first "
-          "Arabic invoices were unreadable. Text is now shaped and reordered before drawing, and the normalisation step "
-          "converts Eastern Arabic digits, which some layouts use on purpose."),
+          "Arabic invoices couldn't be read. Text is now shaped and reordered before it is drawn, and Eastern Arabic digits, "
+          "which some layouts use on purpose, are converted in the normalisation step."),
     ("p", "**Tuning anomaly detection.** The first version of the Isolation Forest flagged small invoices as well as large "
-          "ones, which gave too many false alarms. A version with one-sided features was tried and made precision worse, so it "
-          "was reverted, and the gate described in Section 5.3.6 was kept instead. A false positive on one credit note turned "
-          "out to come from the generator, which copied a printed error from the original invoice onto its credit note, and "
+          "ones, which gave too many false alarms. A version with one-sided features was tried and it made precision worse, "
+          "so it was reverted and the gate in Section 5.3.6 was kept instead. One false positive on a credit note turned out "
+          "to come from the generator, which had copied a printed error from the original invoice onto its credit note, and "
           "it was fixed there."),
-    ("p", "**A bug found while testing the interface.** When an invoice with a quantity of 20 was saved from the review "
-          "screen, the quantity came back as 21, because the number was internally written as 2E+1 and read back without the "
-          "letter. It was found while taking the screenshots for this chapter, fixed, and a test was added so that it can't "
-          "come back."),
-    ("p", "**Free API limits.** The development container could not reach the Gemini API, so the extraction evaluation was "
-          "run on the deployed server, which saved every answer in the database as it arrived. The first model tried, "
-          "Gemini 3.8 Flash, allows only 20 free requests a day, so the evaluation was changed to work through the free "
-          "models in turn and to read the invoices in an order balanced across formats and languages, so that a partial run "
-          "would still be a fair sample. Gemini 3.5 Flash-Lite completed all 275 PDF and image invoices, and the same model is "
-          "used by the live demo, whose sample invoices are read once and saved so that the demo doesn't use up the quota."),
-    ("p", "**Two kinds of line total.** The Gemini results showed that four of the eight layouts print both the amount "
-          "before VAT and a total including VAT on each line, and the model often returned the second one. On the demo "
-          "business this made every line look wrong. A rule now recognises a line total that equals the net amount plus 5% "
-          "and uses the net amount, the extraction prompt now says which column is wanted, and a test checks that a real "
-          "line mistake is still reported."),
-    ("p", "**Free hosting.** The free Render instance has no permanent disk and is stopped after a period without traffic, "
-          "so files are stored encrypted in the database, and the first visit after a quiet period takes longer while the "
-          "service starts again [30]. The deployed service also didn't always rebuild after a push to GitHub, so deployments "
-          "were checked and started manually when needed."),
+    ("p", "**A bug found while testing the interface.** If an invoice with a quantity of 20 was saved from the review screen, "
+          "the quantity came back as 21; the number was written internally as 2E+1 and read back without the letter. This "
+          "was found while the screenshots for this chapter were taken, and after the fix a test was added so it can't come "
+          "back."),
+    ("p", "**Free API limits.** The development container couldn't reach the Gemini API, so the extraction evaluation was run "
+          "on the deployed server and every answer was saved in the database as soon as it arrived. The first model that was "
+          "tried, Gemini 3.8 Flash, only allows 20 free requests a day. Hence, the evaluation was changed to work through the "
+          "free models in turn and to read the invoices in an order balanced across formats and languages, so even a partial "
+          "run would still be a fair sample. Gemini 3.5 Flash-Lite completed all 275 PDF and image invoices and the live demo "
+          "uses the same model."),
+    ("p", "**Two kinds of line total.** The Gemini results showed that 4 of the 8 layouts print both the amount before VAT and "
+          "a total including VAT on each line, and the model often returned the second one. On the demo business this made "
+          "every line look \"wrong\". A rule now recognises a line total that equals the net amount plus 5% and uses the net "
+          "amount, the prompt says which column is wanted, and a test checks that a real line mistake is still reported."),
+    ("p", "**Free hosting.** The free Render instance has no permanent disk and is stopped after a period without traffic, so "
+          "files are stored encrypted in the database and the first visit after a quiet period takes longer while the service "
+          "starts again [30]. The service also didn't always rebuild after a push to GitHub, so deployments were checked and "
+          "started manually when needed."),
 
     ("h2", "5.6 Summary"),
-    ("p", "Mutabiq was implemented in Python as a FastAPI web application with a seven-stage pipeline, and it is deployed "
-          "online on Render with a Neon PostgreSQL database. The official PINT AE 1.0.4 rules run unchanged through SaxonC, "
-          "20 UAE checks and two anomaly detectors are added on top, and extraction uses Gemini, Tesseract or a direct "
-          "spreadsheet reader behind one interface. Some parts of the design were simplified to suit one developer and free "
-          "hosting, and a business profile was added after validation showed what clean SME invoices are missing. Chapter Six "
-          "tests this implementation against the requirements and objectives."),
+    ("p", "Mutabiq was implemented in Python as a FastAPI web application with a seven-stage pipeline and is deployed online "
+          "on Render with a Neon PostgreSQL database. The official PINT AE 1.0.4 rules run unchanged through SaxonC, with 20 "
+          "UAE checks and 2 anomaly detectors on top, and extraction uses Gemini, Tesseract or a direct spreadsheet reader "
+          "behind one interface. Parts of the design were simplified to suit one developer and free hosting, and the business "
+          "profile was added once validation showed what clean SME invoices are missing. This implementation is tested against "
+          "the requirements and objectives in Chapter Six."),
 ]
 
 CH6 = [
     ("chapter", "Chapter Six: System Testing and Evaluation"),
-    ("p", "This chapter describes how Mutabiq was tested and what the results show. It covers the testing strategy, the test "
-          "cases, the functional requirements, performance, security and usability, and then compares the results with "
-          "objectives O1 to O6 from Chapter One."),
+    ("p", "This chapter explains how Mutabiq was tested and what the results show. The testing strategy and test cases come "
+          "first, then the functional requirements, performance, security and usability, and lastly the results are compared "
+          "with objectives O1 to O6 from Chapter One."),
 
     ("h2", "6.1 Testing Strategy"),
-    ("p", "Testing was done at three levels. The first is a suite of 58 automated tests written with pytest, which were run "
-          "after each change: unit tests of the checks and detectors, integration tests that run the official rules on "
-          "generated XML and on the whole dataset, and web tests that use the application the way a user would, through "
-          "login, upload, review, approval and export, on a temporary database. The second level is the evaluation on the "
-          "synthetic dataset, done by the scripts in the evaluation folder, which measure extraction accuracy (O3), rule "
-          "detection (O4), anomaly detection (O5) and the time of each stage. The third level is manual checking of every "
-          "screen in English and Arabic, a heuristic usability review, and an estimate of the time saved for O6."),
+    ("p", "Testing was done at 3 levels. The first level is a suite of 60 automated tests written with pytest and run after "
+          "each change: unit tests of the checks and detectors, integration tests that run the official rules on generated "
+          "XML and on the whole dataset, and web tests that use the application the way a user would (login, upload, review, "
+          "approval and export) on a temporary database. The second level is the evaluation on the synthetic dataset; the "
+          "scripts in the evaluation folder measure extraction accuracy (O3), rule detection (O4), anomaly detection (O5) "
+          "and the time of each stage. The third level is a manual check of every screen in English and Arabic, a heuristic "
+          "usability review and an estimate of the time saved for O6."),
     ("p", "Validation and extraction were measured separately on purpose. The detection evaluation runs on the ground-truth "
-          "values of each document, so that a missed error can only be blamed on validation or anomaly detection and not on a "
-          "misread field, and the extraction evaluation compares the extracted fields with the same ground truth. Documents "
-          "are processed in upload order, the same way the system would see them, so the anomaly detector only knows the "
+          "values of each document, so if an error is missed it can only be blamed on validation or anomaly detection and "
+          "not on a misread field, and the extraction evaluation compares the extracted fields with the same ground truth. "
+          "Documents are processed in upload order, the way the system would see them, so the anomaly detector only knows the "
           "invoices uploaded before the one it is checking."),
 
     ("h2", "6.2 Test Cases"),
-    ("p", "{tab:suites} summarises the automated tests by file, and {tab:cases} lists the main test cases with their objective, "
-          "input, expected result and actual result. The complete list of tests with their results is in Appendix B."),
+    ("p", "The automated tests are summarised by file in {tab:suites} and the main test cases are listed in {tab:cases} with "
+          "their objective, input, expected result and actual result. The complete list of tests with their results is in "
+          "Appendix B."),
     ("table:suites", "Automated test suites", ["Test file", "Tests", "What is tested"], [
         ["test_validation.py", "35", "All 30 official PINT AE example files pass; generated invoices and credit notes pass; wrong VAT, short TRN and missing buyer name are caught"],
         ["test_dataset.py", "2", "All 229 clean dataset documents give valid PINT AE; every error meant for the official rules is caught"],
-        ["test_checks_anomaly.py", "9", "At least 15 UAE checks exist; clean invoice passes; due date, VAT and TRN errors; duplicates; unusual amounts; quantity round trip; customer TRN suggestion"],
-        ["test_web.py", "12", "Login, lockout, password hashing, roles, separation between businesses, upload filtering and encryption, approval, export, correction, audit, duplicates, search"],
-        ["Total", "58", "58 passed, 0 failed"],
+        ["test_checks_anomaly.py", "10", "At least 15 UAE checks exist; clean invoice passes; due date, VAT and TRN errors; duplicates; unusual amounts; quantity round trip; customer TRN suggestion; VAT-inclusive line totals"],
+        ["test_web.py", "13", "Login, lockout, password hashing, roles, separation between businesses, upload filtering and encryption, approval, export, correction, audit, duplicates, search, demo reset"],
+        ["Total", "60", "60 passed, 0 failed"],
     ], [1.6, 0.6, 4.3]),
     ("table:cases", "Main test cases", ["ID", "Objective", "Input / conditions", "Expected result", "Actual result", "Status"], [
         ["TC-01", "Official rules run correctly", "30 official PINT AE 1.0.4 example files", "All valid", "All 30 valid", "Pass"],
@@ -356,10 +355,10 @@ CH6 = [
     ], [0.55, 1.1, 1.4, 1.25, 1.3, 0.65]),
 
     ("h2", "6.3 Functional Testing"),
-    ("p", "Each functional requirement from Table 5 was checked against the running system, using the tests above and a "
-          "manual walkthrough of the screens. {tab:fr} shows the result. Eleven requirements are fully met and four are "
-          "partly met; none of the partly met ones is a Must requirement that stops the main workflow, but they are listed "
-          "honestly because each one leaves out something Table 5 asked for."),
+    ("p", "Each functional requirement from Table 5 was checked against the running system with the tests above and a manual "
+          "walkthrough of the screens, and the result is in {tab:fr}. 11 requirements are fully met and 4 are partly met. "
+          "None of the partly met ones stops the main workflow, but they are still listed as partly met since each one leaves "
+          "out something that Table 5 asked for."),
     ("table:fr", "Functional requirements results", ["ID", "How it was verified", "Result"], [
         ["FR1", "Web tests TC-12, TC-13; three roles enforced on every page. Accounts are created by the system (demo seed); there is no self-registration page", "Partly met"],
         ["FR2", "Profile page with legal name, TRN, address, trade licence, IBAN and terms; customer list built from approved invoices; electronic address derived from TRN", "Met"],
@@ -379,19 +378,18 @@ CH6 = [
     ], [0.6, 4.9, 1.0]),
     ("p", "The non-functional requirements were checked in the same way. NFR1, NFR2 and NFR3 are covered by the security "
           "tests in Section 6.5, NFR4 by the performance results in Section 6.4, NFR7 by the official example files and the "
-          "valid output, and NFR8 by loading the rules from files. NFR9 is only partly met: documents are processed in the "
-          "background so the interface doesn't wait, but the background tasks run inside the web process, so adding more "
-          "workers would need the separate queue from the original design. NFR5 depends on the extraction results and NFR6 on "
-          "the usability review, both discussed below."),
+          "valid output, and NFR8 by loading the rules from files. NFR9 is only partly met; documents are processed in the "
+          "background so the interface doesn't wait, but the background tasks run inside the web process and adding more "
+          "workers would need the separate queue from the original design. NFR5 depends on the extraction results and NFR6 "
+          "on the usability review, which are both discussed below."),
 
     ("h2", "6.4 Performance Evaluation"),
-    ("p", "The time of each stage was measured on all 312 documents in the cloud development container with one CPU, and "
-          "{tab:perf} shows the results. Validation of one invoice with the official rules takes 6.7 ms on average and 8.6 ms "
-          "for 95% of invoices, far below the 2 second limit of NFR4. The slowest stage that doesn't involve extraction is "
-          "anomaly detection at about 146 ms, because the Isolation Forest is trained again on the business's history for "
-          "every invoice; this is fine for the hundreds of invoices an SME issues, but a business with a very large history "
-          "would need the model to be trained once and reused. Without extraction, one process can check roughly 6 invoices "
-          "per second."),
+    ("p", "The time of each stage was measured on all 312 documents in the cloud development container with 1 CPU and the "
+          "results are in {tab:perf}. Validating one invoice with the official rules takes 6.7 ms on average and 8.6 ms for 95% "
+          "of invoices, which is far below the 2 second limit of NFR4. The slowest stage without extraction is anomaly "
+          "detection at about 146 ms, since the Isolation Forest is trained again on the business's history for every "
+          "invoice. For the hundreds of invoices an SME issues this is fine, but if the history becomes very large the model "
+          "would need to be trained once and reused. Without extraction, one process can check roughly 6 invoices a second."),
     ("table:perf", "Time per stage", ["Stage", "Documents", "Mean (ms)", "95th percentile (ms)", "Max (ms)"], [
         ["Reading an Excel invoice", "25", "{xlsx_mean}", "{xlsx_p95}", "{xlsx_max}"],
         ["Mapping to UBL XML", "312", "{map_mean}", "{map_p95}", "{map_max}"],
@@ -401,17 +399,17 @@ CH6 = [
         ["Tesseract OCR extraction", "300", "{ocr_ms}", "-", "-"],
         ["Gemini extraction (PDF and images)", "{g_docs}", "{g_ms}", "-", "-"],
     ], [2.2, 0.9, 0.9, 1.4, 0.9]),
-    ("p", "Extraction is the slowest part of the pipeline. Tesseract takes about 1 second per page, and a call to Gemini "
-          "takes {g_sec} seconds on average, which is within the 60 second limit of NFR4 for a one-page invoice. On the free "
-          "Render instance the first request after a quiet period also includes the time to start the service again, which "
-          "is a property of the free hosting and not of the system."),
+    ("p", "Extraction is the slowest part of the pipeline. Tesseract takes about 1 second a page and a call to Gemini takes "
+          "{g_sec} seconds on average, which is within the 60 second limit of NFR4 for a one-page invoice. On the free Render "
+          "instance the first request after a quiet period also includes the time to start the service again, but that comes "
+          "from the free hosting and not from the system."),
 
     ("h2", "6.5 Security Testing"),
-    ("p", "Security tests were run only against the project's own deployment and local copies, and they focus on the "
-          "requirements in NFR1 to NFR3 and on the most relevant risks from the OWASP Top 10 [32]: broken access control, "
-          "authentication failures, injection and data exposure. {tab:sec} lists them. Two weaknesses were found while "
-          "preparing these tests and fixed before the results were recorded: the session cookie was not marked Secure, and "
-          "there was no limit on wrong password attempts."),
+    ("p", "Security tests were only run against the project's own deployment and local copies, and they focus on NFR1 to "
+          "NFR3 and the most relevant risks from the OWASP Top 10 [32]: broken access control, authentication failures, "
+          "injection and data exposure. The tests are listed in {tab:sec}. While these tests were being prepared 2 weaknesses "
+          "were found and fixed before the results were recorded; the session cookie wasn't marked Secure and there was no "
+          "limit on wrong password attempts."),
     ("table:sec", "Security tests", ["Area", "Test", "Result"], [
         ["Authentication", "Every page without a session redirects to the login page", "Pass"],
         ["Authentication", "Wrong password is refused with a general message that doesn't say which part was wrong", "Pass"],
@@ -425,14 +423,14 @@ CH6 = [
         ["Data protection", "Live site only served over HTTPS; session cookie marked Secure", "Pass"],
         ["Integrity", "An invoice with a fatal error can't be approved or exported", "Pass"],
     ], [1.3, 4.4, 0.8]),
-    ("p", "These tests show that the controls work as designed, but they are not a penetration test. No scanning tools were "
-          "run against the live site, dependencies were not scanned for known vulnerabilities, and the login lockout is kept "
-          "in memory, so it resets when the service restarts. These are listed as limitations in Section 8.4."),
+    ("p", "These tests show the controls work as designed, but they are not a penetration test. No scanning tools were run "
+          "against the live site, the dependencies weren't scanned for known vulnerabilities, and the login lockout is kept in "
+          "memory, so it resets when the service restarts. These are listed as limitations in Section 8.4."),
 
     ("h2", "6.6 Usability Evaluation"),
-    ("p", "No user study was carried out, since the project was declared as not involving human participants (Ethics "
-          "Compliance Declaration). Usability was reviewed instead with Nielsen's ten heuristics [33], going through the "
-          "upload, review, correction and approval of an invoice in both languages. {tab:heur} summarises the main findings."),
+    ("p", "No user study was carried out since the project was declared as not involving human participants (Ethics "
+          "Compliance Declaration). Instead, usability was reviewed with Nielsen's 10 heuristics [33] by going through the "
+          "upload, review, correction and approval of an invoice in both languages, and the main findings are in {tab:heur}."),
     ("table:heur", "Heuristic usability review", ["Heuristic", "How Mutabiq meets it", "Problem found"], [
         ["Visibility of system status", "Status of every invoice and of documents still processing is shown with text and colour", "-"],
         ["Match with the real world", "Fields use invoice terms (Customer TRN, VAT 5%); the original document is shown next to the fields", "Official rule messages use specification terms such as ibt-112"],
@@ -445,25 +443,25 @@ CH6 = [
         ["Help users with errors", "UAE checks explain the problem and the fix in a sentence", "Official messages are long and technical, and stay in English in Arabic mode"],
         ["Help and documentation", "The readiness report says what to do next", "No help page"],
     ], [1.6, 2.7, 2.2]),
-    ("p", "The review suggests that a reviewer can correct and approve an invoice without help when the error comes from a "
-          "UAE check, which meets NFR6 for those errors. The weakest point is the official rule messages, which are accurate "
-          "but written for developers; translating the most common ones into plain English and Arabic is the most useful "
-          "improvement. Testing with real accountants is still needed to confirm these findings."),
+    ("p", "From this review, a reviewer should be able to correct and approve an invoice without help when the error comes from "
+          "a UAE check, which meets NFR6 for those errors. The weakest point is the official rule messages; they are accurate "
+          "but written for developers, so translating the most common ones into plain English and Arabic would be the most "
+          "useful improvement. Testing with real accountants is still needed in order to confirm these findings."),
 
     ("h2", "6.7 Results and Discussion"),
-    ("p", "This section compares the results with each objective."),
+    ("p", "In this section the results are compared with each objective."),
     ("p", "**O1, PINT AE analysis.** The mandatory data elements and rules for tax invoices and credit notes were documented "
-          "in Chapters Two to Four and then implemented, and all 30 official example files pass, which confirms that the "
+          "in Chapters Two to Four and then implemented, and all 30 official example files pass, which confirms the "
           "specification was applied correctly. The objective was achieved."),
-    ("p", "**O2, dataset.** The dataset has 312 documents, more than the 300 required, with 8 PDF layouts plus the Excel "
-          "format, 120 scanned or photographed documents and ground truth for every field. The objective was achieved."),
-    ("p", "**O3, extraction accuracy.** {fig:extraction} and {tab:extr} show field-level accuracy, where a field counts as correct "
-          "only when the normalised value is exactly the one printed on the document. The Tesseract baseline reached 29.5% on "
-          "digital PDFs and 27.4% on scans and photos, and only 12.0% on Arabic documents, so OCR with patterns is clearly "
-          "not enough for these invoices. Most of its correct fields are TRNs, dates and totals, which have a fixed format; "
-          "names and line items, which depend on the layout, are almost never right. Excel files reach 100% because they "
-          "are read directly. Gemini reached {g_pdf} on digital PDFs and {g_scan} on scanned documents, against targets of 90% "
-          "and 80%, so the objective was {o3_verdict}. {g_note}"),
+    ("p", "**O2, dataset.** There are 312 documents in the dataset, more than the 300 required, with 8 PDF layouts plus the "
+          "Excel format, 120 scanned or photographed documents and ground truth for every field. The objective was achieved."),
+    ("p", "**O3, extraction accuracy.** Field-level accuracy is shown in {fig:extraction} and {tab:extr}; a field only counts "
+          "as correct when the normalised value is exactly the one printed on the document. The Tesseract baseline reached "
+          "29.5% on digital PDFs and 27.4% on scans and photos and only 12.0% on Arabic documents, so OCR with patterns is not "
+          "sufficient for these invoices. The majority of the fields it got right are TRNs, dates and totals, which have a "
+          "fixed format, while names and line items depend on the layout and are almost never right. Excel files reach 100% "
+          "since they are read directly. Gemini reached {g_pdf} on digital PDFs and {g_scan} on scanned documents against "
+          "targets of 90% and 80%, so the objective was {o3_verdict}. {g_note}"),
     ("fig", F + "fig_extraction.png", 6.0, "Field-level extraction accuracy by format and language", "extraction"),
     ("table:extr", "Extraction results (objective O3)", ["Measure", "Tesseract baseline", "Gemini", "Target"], [
         ["Digital PDF field accuracy", "29.5%", "{g_pdf}", "90%"],
@@ -473,12 +471,12 @@ CH6 = [
         ["With the line-total rule: digital / scanned / every field correct", "-", "{a_pdf} / {a_scan} / {a_full}", "-"],
         ["Mean time per document", "1.0 s", "{g_sec} s", "< 60 s"],
     ], [2.6, 1.6, 1.2, 1.1]),
-    ("p", "**O4, validation.** The dataset contains 62 planted errors that break a rule, and {tab:det} shows that Mutabiq "
-          "caught all 62, against a target of 95%, without flagging any clean invoice for a rule error. The official rules "
-          "alone caught 54 of them (87.1%). The 8 they missed are all due dates before the issue date, which is not an "
-          "official rule but is caught by UAE-10, so the result also shows why the UAE checks were needed on top of the "
-          "official rules. The result should be read with care: the planted errors are of types the checks were designed for, "
-          "and real invoices will contain mistakes that were not anticipated. The objective was achieved on this dataset."),
+    ("p", "**O4, validation.** The dataset contains 62 planted errors that break a rule and {tab:det} shows that Mutabiq caught "
+          "all 62, against a target of 95%, without flagging a clean invoice for a rule error. The official rules alone caught "
+          "54 of them (87.1%). The 8 they missed are all due dates before the issue date, which isn't an official rule but is "
+          "caught by UAE-10, and this shows why the UAE checks were needed on top of the official rules. The result should be "
+          "read with care since the planted errors are of the types the checks were designed for, and real invoices will "
+          "have mistakes that weren't anticipated. The objective was achieved on this dataset."),
     ("table:det", "Detection results (objectives O4 and O5)", ["Component", "Caught", "False alarms", "Precision", "Recall", "Target"], [
         ["Official PINT AE rules only", "54 of 62", "0", "1.00", "0.871", "-"],
         ["Official rules + UAE checks (O4)", "62 of 62", "0", "1.00", "1.00", "Recall 0.95"],
@@ -488,22 +486,22 @@ CH6 = [
         ["All components, all 83 errors", "80 of 83", "1 clean document", "0.988", "0.964", "-"],
     ], [2.2, 0.9, 1.0, 0.8, 0.7, 0.9]),
     ("p", "**O5, anomaly detection.** Combined anomaly detection reached 0.90 precision and 0.857 recall, which meets both "
-          "targets, though recall is only just above 0.85. {fig:detection} shows that duplicates were all caught, including ones "
-          "uploaded as a scan of an earlier PDF, while the unusual amount detector caught 6 of 9 and gave 2 false alarms. "
-          "This is the expected trade-off of an unsupervised detector: a lower threshold would catch more large invoices but "
-          "flag more normal ones, and since a false alarm only costs the reviewer a look, while a missed one could mean "
-          "a wrong invoice is issued, the threshold could reasonably be relaxed once real data is available. The objective "
-          "was achieved."),
+          "targets, although recall is only just above 0.85. As {fig:detection} shows, all duplicates were caught, including "
+          "ones uploaded as a scan of an earlier PDF, while the unusual amount detector caught 6 of 9 and gave 2 false alarms. "
+          "This is the expected trade-off of an unsupervised detector; a lower threshold would catch more large invoices but "
+          "flag more normal ones. A false alarm only costs the reviewer a look and a missed one could mean a wrong invoice is "
+          "issued, so the threshold could reasonably be relaxed when real data is available. The objective was achieved."),
     ("fig", F + "fig_detection_by_type.png", 6.0, "Planted errors caught, by type of error", "detection"),
-    ("p", "**O6, time saved.** The objective planned a timed comparison by the project team. Instead of timing one person "
-          "with a stopwatch on a few invoices, the time was estimated for every PDF and image invoice in the dataset with "
-          "the Keystroke-Level Model [35], which predicts how long a skilled user needs for a task from the keystrokes, mouse "
-          "movements, clicks and moments of thinking it involves. For manual re-keying, each invoice field is found on the "
-          "document, the matching spreadsheet cell is clicked and the value is typed, counting the real characters of every "
-          "field of every invoice. For Mutabiq, the invoice is uploaded, the measured Gemini processing time is added, the "
-          "reviewer checks the header and each line, corrects every field that Gemini actually got wrong in the extraction "
-          "evaluation above (after the line-total rule) and approves. Typing is taken at 0.28 seconds per keystroke, the value the model gives for an average typist, "
-          "and the other operator times are the standard ones from the same paper. {tab:o6} shows the result."),
+    ("p", "**O6, time saved.** The objective planned a timed comparison by the project team. Instead of timing one person with "
+          "a stopwatch on a few invoices, the time was estimated for every PDF and image invoice in the dataset with the "
+          "Keystroke-Level Model [35]. The Keystroke-Level Model is a method that allows the time a skilled user needs for a "
+          "task to be predicted from the keystrokes, mouse movements, clicks and moments of thinking the task involves. For "
+          "manual re-keying, each field is found on the invoice, the matching spreadsheet cell is clicked and the value is "
+          "typed, counting the real characters of every field of every invoice. For Mutabiq, the invoice is uploaded, the "
+          "measured Gemini processing time is added, the reviewer checks the header and each line, corrects every field Gemini "
+          "actually got wrong in the extraction evaluation above (after the line-total rule) and approves. Typing is taken at "
+          "0.28 seconds a keystroke, the value the model gives for an average typist, and the other operator times are the "
+          "standard ones from the same paper. The result is in {tab:o6}."),
     ("table:o6", "Estimated time per invoice (objective O6)", ["Invoices", "Manual re-keying", "Mutabiq", "Reduction"], [
         ["All PDF and image invoices ({o6_n})", "{o6_man} s", "{o6_mut} s", "{o6_red}"],
         ["Digital PDF ({o6_pdf_n})", "{o6_pdf_man} s", "{o6_pdf_mut} s", "{o6_pdf_red}"],
@@ -512,67 +510,67 @@ CH6 = [
         ["Same estimate with Tesseract instead of Gemini", "{o6t_man} s", "{o6t_mut} s", "{o6t_red}"],
     ], [2.6, 1.3, 1.3, 1.3]),
     ("p", "An invoice has on average {o6_fields} fields and {o6_chars} characters to type, which takes about {o6_man_min} "
-          "minutes by hand, while Mutabiq needs on average {o6_fix} corrections per invoice. The estimated reduction of "
-          "{o6_red} {o6_vs_target} the 50% target, so the objective was {o6_verdict}. The last row shows why the extractor "
-          "matters: with Tesseract, so many fields have to be retyped that the saving drops to {o6t_red}. The estimate "
-          "assumes an experienced user who makes no typing mistakes, and since manual re-keying produces errors that Mutabiq's "
-          "checks would catch, the real saving is likely larger; it still has to be confirmed by timing real accountants."),
+          "minutes by hand, while with Mutabiq only {o6_fix} corrections are needed per invoice on average. The estimated "
+          "reduction of {o6_red} {o6_vs_target} the 50% target, so the objective was {o6_verdict}. The last row shows why the "
+          "extractor matters; with Tesseract so many fields have to be retyped that the saving drops to {o6t_red}. The "
+          "estimate assumes an experienced user who makes no typing mistakes, and since manual re-keying produces errors that "
+          "Mutabiq's checks would catch, the real saving is likely larger. It still has to be confirmed by timing real "
+          "accountants."),
 
     ("h2", "6.8 Summary"),
-    ("p", "All 58 automated tests pass, eleven functional requirements are fully met and four partly met, and the security "
-          "and performance requirements are met for a demo of this size. On the synthetic dataset, validation caught every "
-          "planted rule error and anomaly detection met its precision and recall targets. Tesseract alone was far from the "
-          "extraction targets, which supports the choice of an LLM for reading documents, and the Gemini results "
-          "{o3_verb} objective O3. The main gaps are a user study with real accountants and testing on real "
-          "invoices, which are discussed in Chapter Eight."),
+    ("p", "All 60 automated tests pass, 11 functional requirements are fully met and 4 are partly met, and the security and "
+          "performance requirements are met for a demo of this size. On the synthetic dataset every planted rule error was "
+          "caught and anomaly detection met its precision and recall targets. Tesseract alone was far from the extraction "
+          "targets, which supports using an LLM to read documents, and the Gemini results {o3_verb} objective O3. The primary "
+          "gaps are a user study with real accountants and testing on real invoices, and both are discussed in Chapter Eight."),
 ]
 
 CH7 = [
     ("chapter", "Chapter Seven: Entrepreneurship and Innovation"),
-    ("p", "This chapter looks at Mutabiq as a possible product. It describes what is new about it, the problem and the "
-          "opportunity, who would use and pay for it, and how it could be developed into a business after the project."),
+    ("p", "This chapter looks at Mutabiq as a possible product: what is new about it, the problem and the opportunity, who "
+          "would use it and pay for it, and how it could become a business after the project."),
 
     ("h2", "7.1 Project Innovation"),
-    ("p", "The individual techniques in Mutabiq are not new: LLMs are already used to read invoices [12], [18], and ASPs "
-          "already validate PINT AE. What is new is putting them in one path that starts from the documents an SME actually "
-          "has and ends with a file the regulator's rules accept. Four parts of the solution are innovative for its market. "
-          "First, extraction is judged by whether the resulting invoice passes the official rules, not only by how many "
-          "fields were read correctly, which is the question a business actually cares about. Second, the system works on "
-          "Arabic, English and mixed invoices, which are rare in invoice extraction research. Third, the business profile "
-          "fills in the details that small businesses don't print but the standard requires, so a clean invoice can pass "
-          "without being retyped. Fourth, the readiness report turns validation results into a picture of how far the business "
-          "is from the deadline, something neither ASPs nor document AI services give."),
+    ("p", "The individual techniques in Mutabiq aren't new; LLMs are already used to read invoices [12], [18] and ASPs already "
+          "validate PINT AE. What is new is putting them in one path that starts from the documents an SME actually has and "
+          "ends with a file the regulator's rules accept. There are 4 parts of the solution that are innovative for its "
+          "market. Extraction is judged by whether the invoice passes the official rules and not only by how many fields were "
+          "read correctly, which is the question a business actually cares about. The system works on Arabic, English and "
+          "mixed invoices, which are rare in invoice extraction research. The business profile fills in the details that small "
+          "businesses don't print but the standard requires, so a clean invoice can pass without being retyped. Lastly, the "
+          "readiness report turns validation results into a picture of how far the business is from the deadline, which "
+          "neither ASPs nor document AI services give."),
 
     ("h2", "7.2 Problem and Opportunity"),
-    ("p", "The problem is a fixed deadline that most small businesses are not ready for. From 1 July 2027 businesses below "
-          "AED 50 million in revenue must issue structured e-invoices through an ASP [2], [3], and there were about 557,000 "
-          "SMEs in the UAE at the end of 2022 [8]. ASPs expect structured data, while most of these businesses hold their "
-          "invoices and customer records as documents. The opportunity is the gap between the two: a business needs a way to "
-          "get from its current invoices to clean data, and needs it within months. Saudi Arabia's phased e-invoicing showed "
+    ("p", "The problem is a fixed deadline that the majority of small businesses aren't ready for. From 1 July 2027, "
+          "businesses below AED 50 million in revenue must issue structured e-invoices through an ASP [2], [3], and there were "
+          "about 557,000 SMEs in the UAE at the end of 2022 [8]. ASPs expect structured data while most of these businesses "
+          "keep their invoices and customer records as documents, and the opportunity is in this gap; a business needs a way to "
+          "get from its current invoices to clean data, and it needs it within months. Saudi Arabia's phased e-invoicing showed "
           "that a mandate like this creates demand for tools aimed at businesses without large ERP systems [10]."),
 
     ("h2", "7.3 Target Users and Customers"),
     ("bullets", [
         ("Small trading and service SMEs: ", "businesses below the AED 50 million threshold that invoice from Word, Excel or "
-                                              "paper, especially those with Arabic or bilingual invoices. They are the main "
-                                              "users and the people who would pay."),
+                                              "paper, especially those with Arabic or bilingual invoices. They are the "
+                                              "primary users and the ones who would pay."),
         ("Accounting and bookkeeping firms: ", "firms that keep the books for many small clients and would use one account to "
                                                "prepare all of them for the mandate."),
-        ("Accredited Service Providers: ", "not users, but possible partners, since clients that arrive with clean, valid "
-                                            "data cost less to onboard and cause fewer rejected submissions."),
+        ("Accredited Service Providers: ", "not users but possible partners, since a client that arrives with clean, valid "
+                                            "data is less costly to onboard and causes fewer rejected submissions."),
     ]),
 
     ("h2", "7.4 Value Proposition"),
-    ("p", "For the owner, Mutabiq shows which invoices would fail under the new rules and why, before the deadline and "
-          "without changing accounting software. For the accountant, it removes most of the retyping and leaves only the "
-          "flagged fields to check, with the reason next to each one. For an ASP, it means customers who arrive with valid "
-          "PINT AE data. In each case the value comes from the same thing: the official rules are applied early, at the point "
-          "where the business can still fix its data, instead of at submission."),
+    ("p", "For the owner, Mutabiq shows which invoices would fail under the new rules and why, before the deadline and without "
+          "changing the accounting software. For the accountant it removes most of the retyping and leaves only the flagged "
+          "fields to check, with the reason next to each one. For an ASP it means customers who arrive with valid PINT AE "
+          "data. In each case the value comes from applying the official rules early, when the business can still fix its "
+          "data, and not at submission."),
 
     ("h2", "7.5 Entrepreneurial Potential"),
     ("p", "Mutabiq could be offered as a web subscription service (software as a service), since it is already a web "
-          "application with separate data for each business. {tab:revenue} proposes a revenue model. The prices are not set here, "
-          "because they should be tested with real SMEs first, but the structure follows how the costs behave: the main "
+          "application with separate data for each business, and a revenue model is proposed in {tab:revenue}. Prices aren't "
+          "set here because they should be tested with real SMEs first, but the structure follows the costs; the primary "
           "variable cost is the LLM call for each PDF or image page, while spreadsheets cost almost nothing to process."),
     ("table:revenue", "Proposed revenue model", ["Offer", "Customer", "How it earns"], [
         ["Free readiness check", "Any SME", "Upload a sample of invoices and receive the readiness report; brings in customers"],
@@ -584,41 +582,40 @@ CH7 = [
     ("h2", "7.6 Market Potential"),
     ("p", "Every VAT-registered SME that sells to other businesses falls under the second phase of the mandate, and both the "
           "issuer and the recipient of an e-invoice need an ASP [3], so the demand covers incoming supplier invoices as well "
-          "as outgoing ones. Demand will be highest before July 2027, when businesses need to convert and clean their data. "
-          "After the deadline, the need shifts towards checking invoices before they are sent and reading supplier invoices "
-          "that still arrive as PDFs, which are the same functions Mutabiq already has. Other GCC countries are also moving "
-          "towards e-invoicing, which could extend the market once the system supports their standards."),
+          "as outgoing ones. Demand will be highest before July 2027, when businesses have to convert and clean their data. "
+          "After the deadline the need moves towards checking invoices before they are sent and reading supplier invoices "
+          "that still arrive as PDFs, and Mutabiq already has both functions. Other GCC countries are also moving towards "
+          "e-invoicing, which could extend the market once the system supports their standards."),
 
     ("h2", "7.7 Sustainability and Scalability"),
     ("p", "The system was designed to be maintained with little effort. The official rules are loaded from files, so a new "
-          "version of PINT AE means replacing those files and rerunning the tests. The extractor sits behind one interface, so "
-          "a cheaper or locally hosted model can replace Gemini if prices or privacy rules change. To scale beyond a demo, "
-          "processing would move from background tasks to a separate queue with several workers, which is the design from "
-          "Section 4.3, and the anomaly model would be trained once per business instead of for every invoice. Data is "
-          "already separated by business at every query, so the same database can serve many businesses."),
+          "version of PINT AE means replacing those files and running the tests again. The extractor sits behind one "
+          "interface, so if prices or privacy rules change a cheaper or locally hosted model can replace Gemini. In order to "
+          "scale beyond a demo, processing will move from background tasks to a separate queue with several workers, which is "
+          "the design in Section 4.3, and the anomaly model will be trained once per business and not for every invoice. Data "
+          "is already separated by business in every query, so the same database can serve many businesses."),
 
     ("h2", "7.8 Future Commercialisation"),
-    ("p", "Becoming an ASP is a regulated route that needs accreditation, so the realistic path is to partner with ASPs "
-          "rather than compete with them. The next steps would be a pilot with a few SMEs using their real invoices, under a "
-          "data processing agreement and in line with the UAE personal data protection law [34]; integrations with the "
-          "accounting software that SMEs already use; and an Arabic-first interface for the official rule messages. Funding "
-          "for the pilot could come from university entrepreneurship programmes, since the product can be shown working "
-          "online today."),
+    ("p", "Becoming an ASP is a regulated route that needs accreditation, so the realistic path is to partner with ASPs and "
+          "not compete with them. The next steps would be a pilot with a few SMEs using their real invoices, under a data "
+          "processing agreement and in line with the UAE personal data protection law [34], integrations with the accounting "
+          "software SMEs already use, and an Arabic-first version of the official rule messages. Funding for the pilot could "
+          "come from university entrepreneurship programmes, since the product can already be shown working online."),
 ]
 
 CH8 = [
     ("chapter", "Chapter Eight: Conclusion and Future Work"),
-    ("p", "This chapter summarises the project, evaluates each objective, and sets out the contributions, the limitations and "
-          "the work that would come next."),
+    ("p", "This chapter summarises the project and evaluates each objective, then sets out the contributions, the limitations "
+          "and the work that would come next."),
 
     ("h2", "8.1 Summary of the Project"),
     ("p", "The UAE e-invoicing mandate requires SMEs to issue structured PINT AE invoices from 1 July 2027, while most of them "
-          "invoice from documents in Arabic and English. This project followed Design Science Research to build and evaluate "
-          "Mutabiq, a web system that reads invoices from PDFs, images and spreadsheets, maps them to PINT AE, validates them "
-          "with the official rules and 20 UAE checks, detects duplicates and unusual amounts, and sends anything uncertain "
-          "to a reviewer before the XML is released. The system is deployed online and was evaluated on a synthetic bilingual "
-          "dataset of 312 documents. Validation caught every planted rule error, anomaly detection met its targets, and "
-          "LLM extraction {o3_reach} the accuracy targets where OCR alone was far below them."),
+          "invoice from documents in Arabic and English. Design Science Research was followed in order to build and evaluate "
+          "Mutabiq, a web system that reads invoices from PDFs, images and spreadsheets and maps them to PINT AE; the invoices "
+          "are validated with the official rules and 20 UAE checks, duplicates and unusual amounts are detected, and anything "
+          "uncertain goes to a reviewer before the XML is released. The system is deployed online and was evaluated on a "
+          "synthetic bilingual dataset of 312 documents. Every planted rule error was caught, anomaly detection met its "
+          "targets, and LLM extraction {o3_reach} the accuracy targets where OCR alone was far below them."),
 
     ("h2", "8.2 Achievement of Objectives"),
     ("table:objectives", "Achievement of objectives", ["Objective", "Target", "Result", "Status"], [
@@ -632,8 +629,8 @@ CH8 = [
 
     ("h2", "8.3 Main Contributions"),
     ("bullets", [
-        ("A working system: ", "Mutabiq, deployed online, which takes SME invoices in the formats they already use to "
-                               "validated PINT AE files with a human review step and an audit trail."),
+        ("A working system: ", "Mutabiq, deployed online, which takes SME invoices in the formats they already use and turns "
+                               "them into validated PINT AE files, with a human review step and an audit trail."),
         ("A reusable dataset and generator: ", "312 bilingual Arabic and English invoices and credit notes with ground "
                                                 "truth and 83 labelled errors, which can be rebuilt from a fixed seed."),
         ("An evaluation under a real national standard: ", "extraction, validation and anomaly detection measured against "
@@ -679,11 +676,11 @@ CH8 = [
 
     ("h2", "8.6 Final Conclusion"),
     ("p", "The project set out to give UAE SMEs a practical way to turn the invoices they already produce into valid PINT AE "
-          "e-invoices before the 2027 deadline. Mutabiq shows that this is possible with tools that are available today: an "
-          "LLM reads the document, the official rules decide whether the result is compliant, a few UAE checks and anomaly "
+          "e-invoices before the 2027 deadline. Mutabiq shows this is possible with tools that are available today; an LLM "
+          "reads the document, the official rules decide whether the result is compliant, a few UAE checks and anomaly "
           "detectors catch what the rules can't see, and a person approves the final invoice. The most useful lesson from the "
           "project is that running the real rules early on realistic documents exposed problems that reading the "
-          "specification did not, which is also the main thing an SME would gain from using a system like this before the "
+          "specification didn't, and this is also the primary thing an SME would gain from using a system like this before the "
           "mandate starts."),
 ]
 
@@ -717,7 +714,7 @@ APPENDICES = [
           "python -m evaluation.eval_detection, python -m evaluation.eval_performance and "
           "python -m evaluation.eval_extraction --llm tesseract (or --llm gemini with a GEMINI_API_KEY)."),
     ("chapter", "Appendix B: Automated Test Results"),
-    ("p", "The following list is the output of pytest for all 58 tests, generated on {test_date}."),
+    ("p", "The following list is the output of pytest for all 60 tests, generated on {test_date}."),
     ("testlist",),
     ("chapter", "Appendix C: Declaration of Generative AI Use"),
     ("p", "In line with Ajman University's policy on generative AI, the table below declares how generative AI was used in "
@@ -727,7 +724,7 @@ APPENDICES = [
         ["Claude (Anthropic)", "Drafting Chapters One to Four, diagrams and the midterm presentation", "Oct-Nov 2026", ""],
         ["Claude (Anthropic)", "Writing the source code, tests, dataset generator and evaluation scripts; deploying the demo", "Nov-Dec 2026", ""],
         ["Claude (Anthropic)", "Drafting Chapters Five to Eight, the abstract and the appendices, and producing the charts", "Dec 2026", ""],
-        ["Claude (Anthropic)", "Rewriting the text of all chapters to read in a more natural voice, because earlier drafts read as machine-written; facts, numbers and citations were kept unchanged", "Dec 5, 2026", ""],
+        ["Claude (Anthropic)", "Rewriting the text of Chapters Five to Eight and the abstract in the student's own writing style (based on a sample of her earlier work), because earlier drafts read as machine-written; facts, numbers and citations were kept unchanged", "Dec 5, 2026", ""],
         ["ChatGPT (OpenAI)", "Exploring project ideas; searching for and summarising sources", "Sep-Oct 2026", ""],
         ["Gemini (Google)", "Extracting fields from the synthetic invoices as part of the system itself (no real data sent)", "Dec 2026", ""],
     ], [1.1, 2.6, 0.9, 1.9]),
