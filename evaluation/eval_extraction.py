@@ -79,6 +79,7 @@ def main():
     ap.add_argument("--llm", default="gemini", choices=["gemini", "claude", "tesseract"])
     ap.add_argument("--limit", type=int, default=0, help="stratified sample size (0 = all)")
     ap.add_argument("--sleep", type=float, default=0.0, help="seconds between API calls (free-tier rate limits)")
+    ap.add_argument("--workers", type=int, default=1, help="documents read in parallel (API extractors only)")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     gts = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((DATA / "ground_truth").glob("*.json"))]
@@ -95,17 +96,28 @@ def main():
                     pick.append(by[k].pop(rng.randrange(len(by[k]))))
         gts = sorted(pick, key=lambda g: g["doc_id"])
 
-    rows, timings = [], []
-    for i, g in enumerate(gts, 1):
+    def read(g):
         path = DATA / "documents" / g["file"]
         ex = extractor_for(path, a.llm)
         t0 = time.time()
         try:
-            raw = ex.extract(path)
-            err = ""
+            raw, err = ex.extract(path), ""
         except Exception as e:
             raw, err = {}, f"{type(e).__name__}: {e}"[:200]
-        timings.append(time.time() - t0)
+        took = time.time() - t0
+        if a.sleep and ex.name != "spreadsheet":
+            time.sleep(a.sleep)
+        return ex, raw, err, took
+
+    if a.workers > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        results = ThreadPoolExecutor(a.workers).map(read, gts)
+    else:
+        results = map(read, gts)
+
+    rows, timings = [], []
+    for i, (g, (ex, raw, err, took)) in enumerate(zip(gts, results), 1):
+        timings.append(took)
         s = score(raw, printed_truth(g))
         conf = raw.get("confidence") or {}
         for field, ok in s.items():
@@ -113,8 +125,6 @@ def main():
             rows.append({"doc_id": g["doc_id"], "variant": g["variant"], "language": g["language"], "layout": g["layout"],
                          "extractor": ex.name, "field": field, "field_group": base, "correct": int(ok),
                          "confidence": conf.get(field if field in conf else "lines", ""), "error": err})
-        if a.sleep and ex.name != "spreadsheet":
-            time.sleep(a.sleep)
         print(f"[{i}/{len(gts)}] {g['doc_id']} {g['variant']:5s} {g['language']} {sum(s.values())}/{len(s)} {err}", flush=True)
 
     tag = a.llm + (f"_n{a.limit}" if a.limit else "")

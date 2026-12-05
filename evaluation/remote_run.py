@@ -108,7 +108,8 @@ def run(llm: str):
         threading.Thread(target=sync_loop, daemon=True).start()
 
         from evaluation import eval_extraction
-        sys.argv = ["eval_extraction", "--llm", llm, "--sleep", os.environ.get("MUTABIQ_EVAL_SLEEP", "4")]
+        sys.argv = ["eval_extraction", "--llm", llm, "--sleep", os.environ.get("MUTABIQ_EVAL_SLEEP", "1"),
+                    "--workers", os.environ.get("MUTABIQ_EVAL_WORKERS", "4")]
         eval_extraction.main()
         syncing.set()
         _sync_cache(saved)

@@ -1,0 +1,53 @@
+{
+  "method": "Keystroke-Level Model estimate (Card, Moran and Newell, 1980)",
+  "operator_seconds": {
+    "K": 0.28,
+    "P": 1.1,
+    "B": 0.1,
+    "H": 0.4,
+    "M": 1.35
+  },
+  "extractor": "tesseract",
+  "processing_seconds_used": 1.13,
+  "all": {
+    "documents": 275,
+    "manual_mean_s": 165.6,
+    "mutabiq_mean_s": 112.0,
+    "reduction": 0.324
+  },
+  "digital_pdf": {
+    "documents": 164,
+    "manual_mean_s": 163.2,
+    "mutabiq_mean_s": 109.8,
+    "reduction": 0.327
+  },
+  "scanned_and_photo": {
+    "documents": 111,
+    "manual_mean_s": 169.2,
+    "mutabiq_mean_s": 115.2,
+    "reduction": 0.319
+  },
+  "by_language": {
+    "en": {
+      "documents": 150,
+      "manual_mean_s": 162.7,
+      "mutabiq_mean_s": 97.8,
+      "reduction": 0.399
+    },
+    "ar": {
+      "documents": 50,
+      "manual_mean_s": 165.1,
+      "mutabiq_mean_s": 137.1,
+      "reduction": 0.17
+    },
+    "bi": {
+      "documents": 75,
+      "manual_mean_s": 171.8,
+      "mutabiq_mean_s": 123.7,
+      "reduction": 0.28
+    }
+  },
+  "mean_fields_per_invoice": 23.8,
+  "mean_characters_per_invoice": 264.7,
+  "mean_fields_to_fix": 14.4
+}
