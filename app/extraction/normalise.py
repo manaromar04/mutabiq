@@ -43,7 +43,11 @@ def norm_amount(v) -> Optional[Decimal]:
 
 def norm_qty(v) -> Optional[Decimal]:
     a = norm_amount(v)
-    return a.normalize() if a is not None else None
+    if a is None:
+        return None
+    a = a.normalize()
+    # normalize() writes 20 as 2E+1, which a form would read back as 21
+    return a.quantize(Decimal(1)) if a == a.to_integral_value() else a
 
 
 def norm_trn(v) -> Optional[str]:

@@ -1,6 +1,21 @@
 """Interface text in English and Arabic (FR15)."""
 
 T = {
+    "next_in_queue": ("Next in review queue", "التالية في قائمة المراجعة"),
+    "tax_invoice": ("Tax invoice", "فاتورة ضريبية"),
+    "tax_credit_note": ("Tax credit note", "إشعار دائن ضريبي"),
+    "read_by": ("Read by", "قُرئت بواسطة"),
+    "uploaded_file": ("Uploaded file", "الملف المرفوع"),
+    "issue_date": ("Issue date", "تاريخ الإصدار"),
+    "due_date": ("Due date", "تاريخ الاستحقاق"),
+    "corrects_invoice": ("Corrects invoice", "الفاتورة الأصلية"),
+    "seller_trn": ("Seller TRN", "الرقم الضريبي للبائع"),
+    "buyer_trn": ("Customer TRN", "الرقم الضريبي للعميل"),
+    "total_excl_vat": ("Total excl. VAT", "الإجمالي بدون الضريبة"),
+    "vat_amount": ("VAT (5%)", "ضريبة القيمة المضافة (5%)"),
+    "total_incl_vat": ("Total incl. VAT", "الإجمالي شامل الضريبة"),
+    "profile_note": ("Trade licence, bank details and missing due dates are filled from your business profile.",
+                     "تُعبأ الرخصة التجارية والبيانات البنكية وتواريخ الاستحقاق الناقصة من ملف المنشأة."),
     "app_tagline": ("E-invoicing compliance for UAE SMEs", "الامتثال للفوترة الإلكترونية للمنشآت الصغيرة والمتوسطة"),
     "invoices": ("Invoices", "الفواتير"),
     "review_queue": ("Review queue", "قائمة المراجعة"),

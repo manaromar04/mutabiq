@@ -53,3 +53,10 @@ def test_unusual_amount_detected():
     big = sample_invoice(number="BIG-1")
     big.lines[0].quantity = D(300)
     assert any(a.kind == "unusual_amount" for a in detect(h, big))
+
+
+def test_quantity_round_trip_keeps_round_numbers():
+    from app.extraction.normalise import norm_qty
+    for v in ["20", "100", "2.50", "1"]:
+        q = norm_qty(v)
+        assert norm_qty(str(q)) == q and "E" not in str(q)
