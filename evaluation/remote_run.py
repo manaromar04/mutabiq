@@ -29,7 +29,6 @@ from app.web.db import engine
 CACHE = Path(os.environ.get("MUTABIQ_CACHE", ".cache/extraction"))
 RESULTS = Path("evaluation/results")
 DATA = Path("data/synthetic")
-# the live demo's model (MUTABIQ_GEMINI_MODEL on Render) is skipped, so the demo keeps its own free quota
 DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-3.7-flash"
 
 
@@ -173,8 +172,7 @@ def run(llm: str):
         from google import genai
         client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])   # keep a reference while the list pages load
         visible = {m.name.removeprefix("models/") for m in client.models.list()}
-        ladder = [m for m in os.environ.get("MUTABIQ_EVAL_MODELS", DEFAULT_MODELS).split(",")
-                  if m in visible and m != os.environ.get("MUTABIQ_GEMINI_MODEL")]
+        ladder = [m for m in os.environ.get("MUTABIQ_EVAL_MODELS", DEFAULT_MODELS).split(",") if m in visible]
         _log(f"model order: {ladder}")
         total = len(_balanced_files())
         counts = {}
