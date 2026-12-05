@@ -34,6 +34,11 @@ def _cached(name: str, path: Path, fn):
     return out
 
 
+def is_cached(extractor, path: Path) -> bool:
+    key = hashlib.sha256(path.read_bytes()).hexdigest()[:24]
+    return (CACHE / extractor.name.replace(":", "_") / f"{key}.json").exists()
+
+
 # ------------------------------------------------------------------ spreadsheets
 class SpreadsheetExtractor:
     name = "spreadsheet"
