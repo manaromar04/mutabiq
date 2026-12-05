@@ -6,7 +6,8 @@ gets a confidence from 0 to 1; low-confidence fields go to human review.
 """
 
 FIELDS = ["document_type", "invoice_number", "issue_date", "due_date", "original_invoice_number",
-          "seller_name", "seller_trn", "seller_trade_license", "buyer_name", "buyer_trn",
+          "seller_name", "seller_trn", "seller_trade_license", "seller_address", "seller_city",
+          "buyer_name", "buyer_trn", "buyer_address", "buyer_city",
           "currency", "total_excl_vat", "vat_amount", "total_incl_vat", "iban", "payment_terms"]
 
 LINE_FIELDS = ["description", "quantity", "unit_price", "line_total"]
@@ -38,5 +39,6 @@ Rules:
 - TRN: digits only, exactly as printed even if it has the wrong length.
 - seller = the company issuing the document (From); buyer = the customer (Bill To).
   If a name is printed in both English and Arabic, return the first one printed.
+- *_address: the street line only; *_city: the city or emirate name, as printed.
 - lines: one entry per row of the item table, in order.
 - confidence: for each field, your confidence from 0 to 1 that the value is read correctly."""

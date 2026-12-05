@@ -16,6 +16,10 @@ TERM_DAYS = {"Net 15": 15, "Net 30": 30, "Net 60": 60, "Due on receipt": 0}
 def apply_profile(inv: Invoice, profile: dict) -> list[str]:
     """Fill missing seller details from the profile. Returns a list of what was filled (for the audit trail)."""
     filled = []
+    if not inv.seller.street and profile.get("street"):
+        inv.seller.street, inv.seller.city = profile["street"], profile.get("city", "")
+        inv.seller.emirate = profile.get("emirate", inv.seller.emirate)
+        filled.append("seller.address")
     if not inv.seller.trade_license and profile.get("trade_license"):
         inv.seller.trade_license = profile["trade_license"]
         filled.append("seller.trade_license")

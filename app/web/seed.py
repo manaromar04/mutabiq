@@ -20,8 +20,15 @@ from app.web import service
 from app.web.db import Business, Document, InvoiceRow, Partner, SessionLocal, User, XmlExport
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "synthetic"
-DEMO_SELLER = "Silver Dune Building Materials Trading"
-SAMPLES = [  # (doc id, what it demonstrates)
+DEMO_SELLER = os.environ.get("MUTABIQ_DEMO_SELLER", "Silver Dune Building Materials Trading")
+SPREADSHEET_SAMPLES = [
+    ("doc_0298", "Clean Excel invoice"),
+    ("doc_0290", "Credit note (Excel)"),
+    ("doc_0280", "Total does not add up (Excel)"),
+    ("doc_0283", "Customer TRN missing (Excel)"),
+    ("doc_0300", "Due date before issue date (Excel)"),
+]
+SAMPLES = SPREADSHEET_SAMPLES if DEMO_SELLER.startswith("Najm") else [  # (doc id, what it demonstrates)
     ("doc_0149", "Clean bilingual invoice (PDF)"),
     ("doc_0134", "Buyer TRN in the wrong format (PDF)"),
     ("doc_0135", "Total does not add up (scanned)"),
@@ -46,7 +53,7 @@ def seed_if_empty():
         prof = next(p for p in profiles.values() if p["legal_name_en"] == DEMO_SELLER)
         biz = Business(legal_name=prof["legal_name_en"], legal_name_ar=prof["legal_name_ar"], trn=prof["trn"],
                        trade_license=prof["trade_license"], iban=prof["iban"], emirate=prof["emirate"],
-                       default_payment_terms=prof["default_payment_terms"])
+                       default_payment_terms=prof["default_payment_terms"], street=prof.get("street", ""), city=prof.get("city", ""))
         db.add(biz)
         db.flush()
         pw = hash_password(os.environ.get("MUTABIQ_DEMO_PASSWORD", "Mutabiq-2026"))

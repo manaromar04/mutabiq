@@ -280,6 +280,7 @@ def main(out: Path, seed: int) -> None:
     # printed invoice but is mandatory in PINT AE, so Mutabiq fills it from the profile.
     profiles = {s.trn: {"legal_name_en": s.name_en, "legal_name_ar": s.name_ar, "trn": s.trn,
                         "trade_license": s.trade_license, "iban": s.iban, "bank": s.bank, "emirate": s.emirate,
+                        "street": s.street_en, "city": s.city_en,
                         "default_payment_terms": (s.terms or ("Due on receipt", ""))[0]} for s in sellers}
     (out / "seller_profiles.json").write_text(json.dumps(profiles, ensure_ascii=False, indent=2), encoding="utf-8")
 

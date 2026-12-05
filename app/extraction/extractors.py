@@ -64,6 +64,9 @@ class SpreadsheetExtractor:
                 continue
             if a in self.LABELS:
                 out[self.LABELS[a]] = str(cells[1])
+            if a == "customer address" and cells[1]:
+                parts = [p.strip() for p in str(cells[1]).rsplit(",", 1)]
+                out["buyer_address"], out["buyer_city"] = (parts + [None])[:2]
             d = str(cells[3]).strip().lower() if len(cells) > 3 else ""
             if d in self.LABELS:
                 out[self.LABELS[d]] = str(cells[4])
