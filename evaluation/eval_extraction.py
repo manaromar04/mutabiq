@@ -80,6 +80,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="stratified sample size (0 = all)")
     ap.add_argument("--sleep", type=float, default=0.0, help="seconds between API calls (free-tier rate limits)")
     ap.add_argument("--workers", type=int, default=1, help="documents read in parallel (API extractors only)")
+    ap.add_argument("--cached-only", action="store_true",
+                    help="score only documents that already have a cached answer (a sample when the API quota ran out)")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     gts = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((DATA / "ground_truth").glob("*.json"))]
@@ -95,6 +97,10 @@ def main():
                 if by[k] and len(pick) < a.limit:
                     pick.append(by[k].pop(rng.randrange(len(by[k]))))
         gts = sorted(pick, key=lambda g: g["doc_id"])
+    if a.cached_only:
+        from app.extraction.extractors import is_cached
+        gts = [g for g in gts if g["file"].endswith(".xlsx") or is_cached(extractor_for(DATA / "documents" / g["file"], a.llm),
+                                                                         DATA / "documents" / g["file"])]
 
     def read(g):
         path = DATA / "documents" / g["file"]
