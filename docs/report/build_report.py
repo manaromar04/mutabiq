@@ -139,7 +139,10 @@ def gemini_values() -> dict:
     res = Path("evaluation/results")
     g, k, kt = (res / "extraction_summary_gemini.json", res / "time_klm_gemini.json", res / "time_klm_tesseract.json")
     if not g.exists() or not k.exists():
-        return {}
+        keys = ("g_pdf g_scan g_en g_bi g_ar g_full g_docs g_sec g_ms g_note o3_verdict o3_verb o3_reach o3_status o6_fields "
+                "o6_chars o6_man_min o6_fix o6_vs_target o6_verdict o6_status").split()
+        keys += [f"{p}_{x}" for p in ("o6", "o6_pdf", "o6_scan", "o6_ar", "o6t") for x in ("n", "man", "mut", "red")]
+        return {k: "[[pending]]" for k in keys}
     g, k, kt = json.loads(g.read_text()), json.loads(k.read_text()), json.loads(kt.read_text())
     pdf, scan = g["field_accuracy_digital_pdf_O3"], g["field_accuracy_scanned_O3"]
     n_files = g["documents"] - 25
