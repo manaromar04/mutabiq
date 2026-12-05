@@ -151,29 +151,41 @@ def _fill_gemini_cache(saved: set):
     files = [Path("data/synthetic/documents") / g["file"] for g in gts
              if not g.get("duplicate_of") and not g["file"].endswith(".xlsx")]
     times = _get_times()
-    gap = float(os.environ.get("MUTABIQ_EVAL_SLEEP", "7"))
-    shown = False
-    while True:
-        todo = [f for f in files if not ex_cached(ex, f)]
-        _log(f"{len(files) - len(todo)} of {len(files)} documents answered")
-        if not todo:
-            return
-        for f in todo:
+    gap = float(os.environ.get("MUTABIQ_EVAL_SLEEP", "1"))
+    workers = int(os.environ.get("MUTABIQ_EVAL_WORKERS", "4"))
+    lock = threading.Lock()
+    state = {"shown": False}
+
+    def one(f):
+        while True:
             t0 = time.time()
             try:
                 ex.extract(f)
-                times[f.name] = round(time.time() - t0, 2)
-                _put("times_gemini", json.dumps(times))
-                _sync_cache(saved)
+                with lock:
+                    times[f.name] = round(time.time() - t0, 2)
                 time.sleep(gap)
+                return
             except Exception as e:  # noqa: BLE001
                 err = str(e)
-                if not shown:
-                    _log(f"first error in full: {err[:1500]}")
-                    shown = True
+                with lock:
+                    if not state["shown"]:
+                        _log(f"first error in full: {err[:1500]}")
+                        state["shown"] = True
                 wait = _retry_delay(err) if "429" in err or "RESOURCE_EXHAUSTED" in err else 60
                 _log(f"{f.name}: {type(e).__name__}; waiting {wait:.0f} s")
                 time.sleep(wait)
+
+    from concurrent.futures import ThreadPoolExecutor
+    todo = [f for f in files if not ex_cached(ex, f)]
+    _log(f"{len(files) - len(todo)} of {len(files)} documents already answered; {workers} at a time")
+    with ThreadPoolExecutor(workers) as pool:
+        for i, _ in enumerate(pool.map(one, todo), 1):
+            if i % 10 == 0 or i == len(todo):
+                _log(f"{len(files) - len(todo) + i} of {len(files)} answered")
+                with lock:
+                    _put("times_gemini", json.dumps(times))
+                _sync_cache(saved)
+    _put("times_gemini", json.dumps(times))
 
 
 def ex_cached(ex, path: Path) -> bool:
