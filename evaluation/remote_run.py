@@ -107,13 +107,20 @@ def run(llm: str):
                     _log(f"cache sync failed: {e}")
         threading.Thread(target=sync_loop, daemon=True).start()
 
-        from evaluation import eval_extraction
-        sys.argv = ["eval_extraction", "--llm", llm, "--sleep", os.environ.get("MUTABIQ_EVAL_SLEEP", "1"),
-                    "--workers", os.environ.get("MUTABIQ_EVAL_WORKERS", "4")]
-        eval_extraction.main()
+        if llm == "gemini":
+            _fill_gemini_cache(saved)
         syncing.set()
         _sync_cache(saved)
-        _put(f"summary_{llm}", (RESULTS / f"extraction_summary_{llm}.json").read_text(encoding="utf-8"))
+        from evaluation import eval_extraction
+        sys.argv = ["eval_extraction", "--llm", llm]          # every answer now comes from the cache
+        eval_extraction.main()
+        summary = json.loads((RESULTS / f"extraction_summary_{llm}.json").read_text(encoding="utf-8"))
+        times = _get_times()
+        if times:                                              # real call times recorded while filling the cache
+            summary["mean_seconds_per_api_call"] = round(sum(times.values()) / len(times), 2)
+            summary["timed_calls"] = len(times)
+        summary["model"] = os.environ.get("MUTABIQ_GEMINI_MODEL", "")
+        _put(f"summary_{llm}", json.dumps(summary, indent=2))
         _put(f"fields_{llm}", (RESULTS / f"extraction_fields_{llm}.csv").read_text(encoding="utf-8"))
         _log("finished and stored")
     except Exception as e:  # noqa: BLE001
@@ -121,6 +128,58 @@ def run(llm: str):
         _put(f"error_{llm}", f"{type(e).__name__}: {e}")
     finally:
         stop.set()
+
+
+def _get_times() -> dict:
+    with engine.begin() as c:
+        row = c.execute(text("SELECT content FROM eval_store WHERE name = 'times_gemini'")).first()
+    return json.loads(row[0]) if row else {}
+
+
+def _retry_delay(err: str) -> float:
+    """Seconds Google asks us to wait (RetryInfo), or 10 minutes when it doesn't say."""
+    import re
+    m = re.search(r"retryDelay'?\"?:\s*'?\"?(\d+)(?:\.\d+)?s", err) or re.search(r"retry in (\d+(?:\.\d+)?)s", err)
+    return float(m.group(1)) + 5 if m else 600.0
+
+
+def _fill_gemini_cache(saved: set):
+    """Calls Gemini once per PDF or image, one at a time, waiting whenever the quota is reached, until all are answered."""
+    from app.extraction.extractors import GeminiExtractor
+    ex = GeminiExtractor(retries=1)
+    gts = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(Path("data/synthetic/ground_truth").glob("*.json"))]
+    files = [Path("data/synthetic/documents") / g["file"] for g in gts
+             if not g.get("duplicate_of") and not g["file"].endswith(".xlsx")]
+    times = _get_times()
+    gap = float(os.environ.get("MUTABIQ_EVAL_SLEEP", "7"))
+    shown = False
+    while True:
+        todo = [f for f in files if not ex_cached(ex, f)]
+        _log(f"{len(files) - len(todo)} of {len(files)} documents answered")
+        if not todo:
+            return
+        for f in todo:
+            t0 = time.time()
+            try:
+                ex.extract(f)
+                times[f.name] = round(time.time() - t0, 2)
+                _put("times_gemini", json.dumps(times))
+                _sync_cache(saved)
+                time.sleep(gap)
+            except Exception as e:  # noqa: BLE001
+                err = str(e)
+                if not shown:
+                    _log(f"first error in full: {err[:1500]}")
+                    shown = True
+                wait = _retry_delay(err) if "429" in err or "RESOURCE_EXHAUSTED" in err else 60
+                _log(f"{f.name}: {type(e).__name__}; waiting {wait:.0f} s")
+                time.sleep(wait)
+
+
+def ex_cached(ex, path: Path) -> bool:
+    import hashlib
+    key = hashlib.sha256(path.read_bytes()).hexdigest()[:24]
+    return (CACHE / ex.name.replace(":", "_") / f"{key}.json").exists()
 
 
 def start_if_requested():

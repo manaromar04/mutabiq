@@ -55,7 +55,14 @@ def check_invoice(inv: Invoice, profile: dict, partners: dict, history: History,
 def process(path: Path, profile: dict, partners: dict, history: History, llm: str = "gemini",
             today: date | None = None) -> Outcome:
     ex = extractor_for(path, llm)
-    raw = ex.extract(path)
+    try:
+        raw = ex.extract(path)
+    except Exception:  # noqa: BLE001  the LLM is unavailable (quota, network): fall back to OCR and let a person review
+        if ex.name in ("spreadsheet", "tesseract"):
+            raise
+        from app.extraction.extractors import TesseractExtractor
+        ex = TesseractExtractor()
+        raw = ex.extract(path)
     inv, conf = build_invoice(raw, profile, partners)
     xml, official, uae, anomalies, filled = check_invoice(inv, profile, partners, history, today)
     return Outcome(inv, xml, official, uae, anomalies, conf, low_confidence(conf), filled, ex.name, raw)
