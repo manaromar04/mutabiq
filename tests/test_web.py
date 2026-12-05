@@ -13,7 +13,7 @@ os.environ["MUTABIQ_LLM"] = "tesseract"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import select  # noqa: E402
+from sqlalchemy import func, select  # noqa: E402
 
 from app.web import main  # noqa: E402
 from app.web.db import Business, Document, InvoiceRow, SessionLocal, User  # noqa: E402
@@ -143,3 +143,15 @@ def test_search_is_safe_and_filters(app_client):
     assert "INV0298" in app_client.get("/?q=INV0298").text
     r = app_client.get("/", params={"q": "' OR 1=1 --"})
     assert r.status_code == 200 and "INV0298" not in r.text
+
+
+def test_demo_reset_removes_uploads_but_keeps_history(app_client):
+    login(app_client)
+    with SessionLocal() as db:
+        history = db.scalar(select(func.count()).select_from(InvoiceRow).where(InvoiceRow.extractor == "imported history"))
+    upload_sample(app_client, "doc_0283")
+    app_client.post("/demo/reset", follow_redirects=False)
+    with SessionLocal() as db:
+        biz = db.scalar(select(User).where(User.email == "owner@mutabiq.demo")).business_id
+        left = db.scalars(select(InvoiceRow).where(InvoiceRow.business_id == biz)).all()
+    assert len(left) == history and all(r.extractor == "imported history" for r in left)
