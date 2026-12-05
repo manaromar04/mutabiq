@@ -9,9 +9,9 @@
 </div>
 {%- endmacro %}
 {% block body %}
-<p class="muted"><a href="/">&larr; {{ t('invoices') }}</a>{% if next_id %} · <a href="/invoices/{{ next_id }}">Next in review queue &rarr;</a>{% endif %}</p>
-<h1>{{ 'Tax credit note' if inv.type_code == '381' else 'Tax invoice' }} {{ inv.number }} <span class="pill {{ row.status }}" style="vertical-align:middle">{{ t(row.status) }}</span></h1>
-<p class="sub">Read by: {{ row.extractor }} · Uploaded file: {{ row.document.filename if row.document else 'n/a' }}</p>
+<p class="muted"><a href="/">&larr; {{ t('invoices') }}</a>{% if next_id %} · <a href="/invoices/{{ next_id }}">{{ t('next_in_queue') }} &rarr;</a>{% endif %}</p>
+<h1>{{ t('tax_credit_note') if inv.type_code == '381' else t('tax_invoice') }} {{ inv.number }} <span class="pill {{ row.status }}" style="vertical-align:middle">{{ t(row.status) }}</span></h1>
+<p class="sub">{{ t('read_by') }}: {{ row.extractor }} · {{ t('uploaded_file') }}: {{ row.document.filename if row.document else 'n/a' }}</p>
 {% if msg == 'approved' %}<div class="flash">Approved. The PINT AE file is ready to download.</div>
 {% elif msg == 'blocked' %}<div class="flash bad">Cannot approve yet: fix the errors below first. Mutabiq never releases an invoice that fails a fatal rule.</div>
 {% elif msg == 'valid' %}<div class="flash">Saved and re-checked: no errors left. You can approve it now.</div>
@@ -41,14 +41,14 @@
     <form class="card" method="post" action="/invoices/{{ row.id }}/save">
       <h2>{{ t('extracted') }} <span class="muted" style="font-weight:400">· {{ t('confidence') }}</span></h2>
       {{ field('invoice_number', t('invoice_no'), inv.number) }}
-      {{ field('issue_date', 'Issue date', inv.issue_date) }}
-      {% if inv.type_code == '380' %}{{ field('due_date', 'Due date', inv.due_date) }}{% else %}{{ field('original_invoice_number', 'Corrects invoice', inv.original_invoice_number) }}{% endif %}
-      {{ field('seller_trn', 'Seller TRN', inv.seller.trn) }}
+      {{ field('issue_date', t('issue_date'), inv.issue_date) }}
+      {% if inv.type_code == '380' %}{{ field('due_date', t('due_date'), inv.due_date) }}{% else %}{{ field('original_invoice_number', t('corrects_invoice'), inv.original_invoice_number) }}{% endif %}
+      {{ field('seller_trn', t('seller_trn'), inv.seller.trn) }}
       {{ field('buyer_name', t('customer'), inv.buyer.legal_name) }}
-      {{ field('buyer_trn', 'Customer TRN', inv.buyer.trn) }}
-      {{ field('total_excl_vat', 'Total excl. VAT', inv.stated_total_excl_vat if inv.stated_total_excl_vat is not none else inv.total_excl_vat) }}
-      {{ field('vat_amount', 'VAT (5%)', inv.stated_vat if inv.stated_vat is not none else inv.total_vat) }}
-      {{ field('total_incl_vat', 'Total incl. VAT', inv.stated_total_incl_vat if inv.stated_total_incl_vat is not none else inv.total_incl_vat) }}
+      {{ field('buyer_trn', t('buyer_trn'), inv.buyer.trn) }}
+      {{ field('total_excl_vat', t('total_excl_vat'), inv.stated_total_excl_vat if inv.stated_total_excl_vat is not none else inv.total_excl_vat) }}
+      {{ field('vat_amount', t('vat_amount'), inv.stated_vat if inv.stated_vat is not none else inv.total_vat) }}
+      {{ field('total_incl_vat', t('total_incl_vat'), inv.stated_total_incl_vat if inv.stated_total_incl_vat is not none else inv.total_incl_vat) }}
       <h2 style="margin-top:18px">{{ t('lines') }}</h2>
       <div style="overflow:auto"><table class="lines">
         <tr><th>#</th><th>{{ t('description') }}</th><th class="num">{{ t('qty') }}</th><th class="num">{{ t('unit_price') }}</th><th class="num">{{ t('line_total') }}</th></tr>
@@ -63,7 +63,7 @@
         {% for m in flagged.get('line' ~ i, []) %}<tr class="err"><td></td><td colspan="4" style="color:var(--red);font-size:13px">{{ m }}</td></tr>{% endfor %}
         {% endfor %}
       </table></div>
-      <p class="muted">Trade licence, bank details and missing due dates are filled from your business profile.</p>
+      <p class="muted">{{ t('profile_note') }}</p>
       <div class="actions">
         <button type="submit">{{ t('save_recheck') }}</button>
       </div>
