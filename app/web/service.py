@@ -109,6 +109,8 @@ def process_document(document_id: int):
         db.commit()
     finally:
         db.close()
+        from app.web import answer_cache
+        answer_cache.save()
 
 
 def _remember_partner(db, business_id, inv: Invoice):
