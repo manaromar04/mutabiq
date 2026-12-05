@@ -54,7 +54,9 @@ def seller_trn(inv, ctx):
 @check("UAE-02", "Buyer TRN present")
 def buyer_trn_present(inv, ctx):
     if not inv.buyer.trn:
-        return _r("UAE-02", "fatal", "buyer.trn", "Buyer TRN is missing. B2B tax invoices must show the customer's TRN.")
+        known = (ctx.get("partners") or {}).get(_name_key(inv.buyer.legal_name))
+        hint = f" Your customer list has {known} for this customer; enter it if it is still correct." if known else ""
+        return _r("UAE-02", "fatal", "buyer.trn", "Buyer TRN is missing. B2B tax invoices must show the customer's TRN." + hint)
 
 
 @check("UAE-03", "Buyer TRN format")

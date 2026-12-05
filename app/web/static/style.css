@@ -79,3 +79,5 @@ input[type=text], input[type=email], input[type=password], select { width: 100%;
 .demo { background: var(--tint); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 14px; }
 .muted { color: var(--muted); font-size: 13px; }
 [dir=rtl] .num { direction: ltr; }
+
+.filters .search input{padding:6px 10px;border:1px solid var(--line,#d6dbd8);border-radius:8px;min-width:240px;font:inherit}

@@ -60,3 +60,12 @@ def test_quantity_round_trip_keeps_round_numbers():
     for v in ["20", "100", "2.50", "1"]:
         q = norm_qty(v)
         assert norm_qty(str(q)) == q and "E" not in str(q)
+
+
+def test_missing_buyer_trn_suggests_known_partner():
+    from app.validation.uae_checks import _name_key
+    inv = sample_invoice()
+    known = inv.buyer.trn
+    inv.buyer.trn = None
+    msgs = [r for r in run_checks(inv, {"partners": {_name_key(inv.buyer.legal_name): known}}) if r.check_id == "UAE-02"]
+    assert msgs and known in msgs[0].message

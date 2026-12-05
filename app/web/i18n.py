@@ -1,6 +1,7 @@
 """Interface text in English and Arabic (FR15)."""
 
 T = {
+    "search_hint": ("Search invoice no., customer or date", "ابحث برقم الفاتورة أو العميل أو التاريخ"),
     "next_in_queue": ("Next in review queue", "التالية في قائمة المراجعة"),
     "tax_invoice": ("Tax invoice", "فاتورة ضريبية"),
     "tax_credit_note": ("Tax credit note", "إشعار دائن ضريبي"),

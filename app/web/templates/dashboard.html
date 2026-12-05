@@ -33,6 +33,7 @@
   <a href="/?status=needs_review" class="{{ 'on' if status == 'needs_review' }}">{{ t('needs_review') }}</a>
   <a href="/?status=approved" class="{{ 'on' if status == 'approved' }}">{{ t('approved') }}</a>
   <a href="/?status=rejected" class="{{ 'on' if status == 'rejected' }}">{{ t('rejected') }}</a>
+  <form method="get" action="/" class="search"><input type="hidden" name="status" value="{{ status }}"><input type="search" name="q" value="{{ q }}" placeholder="{{ t('search_hint') }}"></form>
   <a href="/export.zip" style="margin-inline-start:auto">{{ t('export_all') }}</a>
 </div>
 <div class="card" style="padding:0;overflow:auto">
