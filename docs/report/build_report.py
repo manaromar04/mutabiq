@@ -202,9 +202,10 @@ def number_labels(blocks):
 
 
 # ------------------------------------------------------------------ build
-def render(doc, blocks, values, labels, bullet_num, test_lines):
-    """Turns blocks into document elements (in order)."""
-    els, f, t = [], FIRST_FIGURE, FIRST_TABLE
+def render(doc, blocks, values, labels, bullet_num, test_lines, counters=None):
+    """Turns blocks into document elements (in order). counters carries figure and table numbers across calls."""
+    counters = counters if counters is not None else {"f": FIRST_FIGURE, "t": FIRST_TABLE}
+    els, f, t = [], counters["f"], counters["t"]
     for b in blocks:
         kind = b[0]
         if kind == "chapter":
@@ -234,6 +235,7 @@ def render(doc, blocks, values, labels, bullet_num, test_lines):
         elif kind == "testlist":
             for line in test_lines:
                 els.append(para(line, jc="left", after=0, size=18))
+    counters["f"], counters["t"] = f, t
     return els
 
 
@@ -242,9 +244,11 @@ def phase1_edits(doc):
     P = doc.paragraphs
     for p in P[:30]:
         for r in p.runs:
-            r.text = (r.text.replace("Information Technology (BSIT)", "Information Systems (BSIS)")
-                      .replace("Program Name: XXXXXX", f"Program Name: {C.PROGRAMME}"))
-        if p.text == "Student Name, ID":
+            new = (r.text.replace("Information Technology (BSIT)", "Information Systems (BSIS)")
+                   .replace("Program Name: XXXXXX", f"Program Name: {C.PROGRAMME}"))
+            if new != r.text:          # setting text on a run removes any picture in it (the logo)
+                r.text = new
+        if p.text == "Student Name, ID":     # template placeholder line, removed as in the submitted Phase One
             p._p.getparent().remove(p._p)
         elif p.text.strip() == "Manar Nabeeh Yousef Omar, 202311439":
             for r in p.runs:
@@ -254,6 +258,12 @@ def phase1_edits(doc):
             for r in p.runs[1:]:
                 r.text = ""
     for p in doc.paragraphs:
+        if "IT/IS/Cybersecurity" in p.text:        # the course named in the declaration form
+            red = [r for r in p.runs if r.font.color is not None and r.font.color.type is not None and str(r.font.color.rgb) == "EE0000"]
+            red[0].text = "IS Project"
+            red[0].font.color.rgb = None
+            for r in red[1:]:
+                r.text = ""
         for r in p.runs:
             if "[Dr. Name]" in r.text:
                 r.text = (r.text.replace("[Dr. Name]", C.SUPERVISOR)
@@ -262,10 +272,149 @@ def phase1_edits(doc):
                 r.text = r.text.replace("Analysing", "Analyzing", 1)
 
 
-def main(src, out):
+# ------------------------------------------------------------------ contents and lists
+def _bookmark(p, name, ids=[9000]):
+    ids[0] += 1
+    start = parse_xml(f'<w:bookmarkStart {W} w:id="{ids[0]}" w:name="{name}"/>')
+    end = parse_xml(f'<w:bookmarkEnd {W} w:id="{ids[0]}"/>')
+    ppr = p.find(qn("w:pPr"))
+    (ppr.addnext(start) if ppr is not None else p.insert(0, start))
+    p.append(end)
+
+
+def _entry(style, text, bm, page, prefix="", suffix=""):
+    r = lambda inner: f"<w:r><w:rPr><w:noProof/></w:rPr>{inner}</w:r>"  # noqa: E731
+    return parse_xml(
+        f'<w:p {W}><w:pPr><w:pStyle w:val="{style}"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9350"/></w:tabs>'
+        f'<w:rPr><w:noProof/></w:rPr></w:pPr>{prefix}<w:hyperlink w:anchor="{bm}" w:history="1">'
+        + r(f'<w:t xml:space="preserve">{esc(text)}</w:t>') + r("<w:tab/>") + r('<w:fldChar w:fldCharType="begin"/>')
+        + r(f'<w:instrText xml:space="preserve"> PAGEREF {bm} \\h </w:instrText>') + r('<w:fldChar w:fldCharType="separate"/>')
+        + r(f"<w:t>{page}</w:t>") + r('<w:fldChar w:fldCharType="end"/>') + f"</w:hyperlink>{suffix}</w:p>")
+
+
+def list_entries(doc):
+    """(kind, level, text, paragraph) for the contents (from the Acknowledgment on) and the figure and table lists."""
+    out, started = [], False
+    for p in doc.paragraphs:
+        t = p.text.strip()
+        if t == "Acknowledgment" and p.style.name == "Abd":
+            started = True
+        if not started or not t:
+            continue
+        if p.style.name == "Abd" or t == "References":
+            out.append(("toc", 1, t, p))
+        elif '<w:outlineLvl w:val="1"/>' in p._p.xml:
+            out.append(("toc", 2, t, p))
+        elif p.style.name == "Caption" and re.match(r"^(Figure|Table) \d+:", t):
+            out.append(("fig" if t.startswith("Figure") else "tab", 1, t, p))
+    return out
+
+
+def write_lists(doc, pages):
+    entries = list_entries(doc)
+    for n, (kind, lvl, text, p) in enumerate(entries):
+        _bookmark(p._p, f"_TocM{n:03d}")
+    body = doc.element.body
+    begin = '<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+    sep = '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+    end = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
+
+    # table of contents: the content control that Word created
+    sdt = next(x for x in body.iter(qn("w:sdt"))
+               if any("TOC \\o" in (t.text or "") for t in x.iter(qn("w:instrText"))))
+    content = sdt.find(qn("w:sdtContent"))
+    for child in list(content)[1:]:          # keep the "Contents" title
+        content.remove(child)
+    toc = [(n, e) for n, e in enumerate(entries) if e[0] == "toc"]
+    for i, (n, (_, lvl, text, _)) in enumerate(toc):
+        pre = (begin + '<w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r>' + sep) if i == 0 else ""
+        content.append(_entry(f"TOC{lvl}", text, f"_TocM{n:03d}", pages.get(n, "0"), pre, end if i == len(toc) - 1 else ""))
+
+    # lists of figures and tables: the fields that follow the "Table of Figures" and "Table of Tables" headings
+    for kind, label in (("fig", "Figure"), ("tab", "Table")):
+        paras = list(body.iter(qn("w:p")))
+        start = next(x for x in paras if f'TOC \\h \\z \\c "{label}"' in "".join(t.text or "" for t in x.iter(qn("w:instrText"))))
+        i0 = paras.index(start)
+        stop = next(x for x in paras[i0 + 1:] if any(f.get(qn("w:fldCharType")) == "end" for f in x.iter(qn("w:fldChar")))
+                    and not any(t for t in x.iter(qn("w:instrText"))))
+        for x in paras[i0 + 1:paras.index(stop)]:
+            x.getparent().remove(x)
+        items = [(n, e) for n, e in enumerate(entries) if e[0] == kind]
+        new = [_entry("TableofFigures", text, f"_TocM{n:03d}", pages.get(n, "0"),
+                      (begin + f'<w:r><w:instrText xml:space="preserve"> TOC \\h \\z \\c "{label}" </w:instrText></w:r>' + sep)
+                      if j == 0 else "") for j, (n, (_, _, text, _)) in enumerate(items)]
+        start.addprevious(new[0])
+        start.getparent().remove(start)
+        anchor = new[0]
+        for x in new[1:]:
+            anchor.addnext(x)
+            anchor = x
+    return entries
+
+
+def find_pages(docx_path) -> dict:
+    """Renders the document and finds the page of every contents and list entry (pages are numbered from the cover)."""
+    import subprocess
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(tmp), str(docx_path)],
+                   check=True, capture_output=True)
+    pdf = next(tmp.glob("*.pdf"))
+    from pypdf import PdfReader
+    n_pages = len(PdfReader(str(pdf)).pages)
+    texts = []
+    for i in range(1, n_pages + 1):
+        t = subprocess.run(["pdftotext", "-layout", "-f", str(i), "-l", str(i), str(pdf), "-"], capture_output=True, text=True).stdout
+        texts.append([re.sub(r"\s+", " ", line).strip() for line in t.splitlines()])
+    norm = lambda x: re.sub(r"\s+", " ", x).strip()[:45]  # noqa: E731
+    entries = list_entries(Document(docx_path))
+    body_start = next(i for i, lines in enumerate(texts) if "Chapter One: Introduction" in lines)
+    pages, ptr = {}, {"toc": 1, "fig": body_start, "tab": body_start}
+    for n, (kind, lvl, text, _) in enumerate(entries):
+        key = norm(text)
+        if kind == "toc" and text.startswith("Chapter One"):
+            ptr["toc"] = body_start
+        for i in range(ptr[kind], n_pages):
+            if any((line.startswith(key) or (len(line) >= 15 and key.startswith(line))) and "...." not in line
+                   for line in texts[i]):
+                pages[n] = str(i + 1)
+                ptr[kind] = i
+                break
+    missing = [entries[n][2] for n in range(len(entries)) if n not in pages]
+    if missing:
+        print("page not found for:", missing)
+    return pages
+
+
+def tidy_front_matter(doc):
+    """Front-matter pages used empty lines and manual page breaks to push the next heading to a new page, which leaves
+    a blank page when a page fills up. The empty lines are removed and the next heading starts on a new page instead."""
+    for first, nxt in (("Acknowledgment", "Abstract"), ("List of Abbreviation", "Table of Contents")):
+        P = doc.paragraphs
+        a = next(i for i, p in enumerate(P) if p.text.strip() == first)
+        b = next(i for i, p in enumerate(P) if p.text.strip() == nxt and i > a)
+        for p in P[a + 1:b]:
+            x = p._p.xml
+            if not p.text.strip() and "w:drawing" not in x and "w:sectPr" not in x:
+                p._p.getparent().remove(p._p)
+        ppr = P[b]._p.get_or_add_pPr()
+        if ppr.find(qn("w:pageBreakBefore")) is None:
+            style = ppr.find(qn("w:pStyle"))
+            pb = parse_xml(f'<w:pageBreakBefore {W}/>')
+            if style is not None:
+                style.addnext(pb)
+            else:
+                ppr.insert(0, pb)
+
+
+def main(src, out, pages=None):
+    if pages is None:                       # first build to measure where everything lands, then the real one
+        main(src, out, pages={})
+        return main(src, out, pages=find_pages(out))
     doc = Document(src)
     body = doc.element.body
     phase1_edits(doc)
+    tidy_front_matter(doc)
     values = project_values()
     P = doc.paragraphs
     find = lambda start: next(p for p in P if p.text.startswith(start))  # noqa: E731
@@ -284,7 +433,7 @@ def main(src, out):
                 "JSON: JavaScript Object Notation.", "ORM: Object-Relational Mapping.",
                 "OWASP: Open Worldwide Application Security Project.", "SaaS: Software as a Service.",
                 "SQL: Structured Query Language.", "TLS: Transport Layer Security."]
-    abbr = [p for p in P if re.match(r"^[A-Za-z ]{2,10}: [A-Z]", p.text) and p.text.endswith(".") and len(p.text) < 90]
+    abbr = [p for p in P if re.match(r"^[A-Za-z0-9 ]{2,10}: [A-Z]", p.text) and p.text.endswith(".") and len(p.text) < 90]
     abbr = [p for p in abbr if P.index(p) < P.index(find("Table of Contents"))]
     for item in new_abbr:
         after = None
@@ -293,8 +442,13 @@ def main(src, out):
                 after = p
         el = copy.deepcopy(after._p)
         ts = el.findall(".//" + qn("w:t"))
-        ts[0].text = item
-        for x in ts[1:]:
+        short, long_ = item.split(":", 1)
+        if len(ts) >= 2:               # bold abbreviation, then the plain description, like the existing entries
+            ts[0].text, ts[1].text = short + ": ", long_.strip()
+            ts[0].set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        else:
+            ts[0].text = item
+        for x in ts[2:]:
             x.text = ""
         after._p.addnext(el)
         new = next(q for q in doc.paragraphs if q._p is el)
@@ -310,7 +464,8 @@ def main(src, out):
     blocks = C.CH5 + C.CH6 + C.CH7 + C.CH8
     labels = number_labels(blocks + C.APPENDICES)
     refs_heading = next(p for p in doc.paragraphs if p.text.strip() == "References")
-    for el in render(doc, blocks, values, labels, bullet_num, []):
+    counters = {"f": FIRST_FIGURE, "t": FIRST_TABLE}
+    for el in render(doc, blocks, values, labels, bullet_num, [], counters):
         refs_heading._p.addprevious(el)
 
     # references [24] onwards, copied from the format of the last Phase One reference
@@ -331,13 +486,14 @@ def main(src, out):
     # appendices at the end of the body (before the final section properties)
     test_lines = [re.sub(r"^tests/", "", l.strip()) for l in Path("evaluation/results/test_report.txt").read_text().splitlines() if "::" in l]
     sect = body.find(qn("w:sectPr"))
-    for el in render(doc, C.APPENDICES, values, labels, bullet_num, test_lines):
+    for el in render(doc, C.APPENDICES, values, labels, bullet_num, test_lines, counters):
         sect.addprevious(el)
 
-    # ask Word to refresh the table of contents, lists of figures and tables, and caption numbers on opening
+    # contents, list of figures and list of tables are written out with their page numbers
+    write_lists(doc, pages or {})
     settings = doc.settings.element
-    if settings.find(qn("w:updateFields")) is None:
-        settings.append(parse_xml(f'<w:updateFields {W} w:val="true"/>'))
+    for u in settings.findall(qn("w:updateFields")):
+        settings.remove(u)
 
     doc.save(out)
     left = [m for m in re.findall(r"\{[a-z_0-9:]+\}", "".join(p.text for p in Document(out).paragraphs))]

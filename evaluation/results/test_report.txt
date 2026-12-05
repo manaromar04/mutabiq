@@ -7,6 +7,7 @@ tests/test_checks_anomaly.py::test_duplicate_detected PASSED
 tests/test_checks_anomaly.py::test_unusual_amount_detected PASSED
 tests/test_checks_anomaly.py::test_quantity_round_trip_keeps_round_numbers PASSED
 tests/test_checks_anomaly.py::test_missing_buyer_trn_suggests_known_partner PASSED
+tests/test_checks_anomaly.py::test_line_total_including_vat_is_read_as_net PASSED
 tests/test_dataset.py::test_clean_invoices_are_valid PASSED
 tests/test_dataset.py::test_official_rule_errors_are_caught PASSED
 tests/test_validation.py::test_official_examples_are_valid[Disclosed agent billing tax credit note.xml] PASSED
@@ -56,4 +57,5 @@ tests/test_web.py::test_invoice_with_errors_cannot_be_approved_or_exported PASSE
 tests/test_web.py::test_correction_revalidates_and_is_logged PASSED
 tests/test_web.py::test_duplicate_upload_is_flagged PASSED
 tests/test_web.py::test_search_is_safe_and_filters PASSED
-============================== 58 passed in 6.67s ==============================
+tests/test_web.py::test_demo_reset_removes_uploads_but_keeps_history PASSED
+============================= 60 passed in 16.92s ==============================
