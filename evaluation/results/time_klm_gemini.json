@@ -1,0 +1,54 @@
+{
+  "method": "Keystroke-Level Model estimate (Card, Moran and Newell, 1980)",
+  "operator_seconds": {
+    "K": 0.28,
+    "P": 1.1,
+    "B": 0.1,
+    "H": 0.4,
+    "M": 1.35
+  },
+  "extractor": "gemini",
+  "fields_file": "evaluation/results/extraction_fields_gemini_after_rule.csv",
+  "processing_seconds_used": 5.66,
+  "all": {
+    "documents": 275,
+    "manual_mean_s": 165.6,
+    "mutabiq_mean_s": 27.0,
+    "reduction": 0.837
+  },
+  "digital_pdf": {
+    "documents": 164,
+    "manual_mean_s": 163.2,
+    "mutabiq_mean_s": 24.5,
+    "reduction": 0.85
+  },
+  "scanned_and_photo": {
+    "documents": 111,
+    "manual_mean_s": 169.2,
+    "mutabiq_mean_s": 30.6,
+    "reduction": 0.819
+  },
+  "by_language": {
+    "en": {
+      "documents": 150,
+      "manual_mean_s": 162.7,
+      "mutabiq_mean_s": 24.7,
+      "reduction": 0.848
+    },
+    "ar": {
+      "documents": 50,
+      "manual_mean_s": 165.1,
+      "mutabiq_mean_s": 32.2,
+      "reduction": 0.805
+    },
+    "bi": {
+      "documents": 75,
+      "manual_mean_s": 171.8,
+      "mutabiq_mean_s": 28.2,
+      "reduction": 0.836
+    }
+  },
+  "mean_fields_per_invoice": 23.8,
+  "mean_characters_per_invoice": 264.7,
+  "mean_fields_to_fix": 0.35
+}

@@ -1,0 +1,77 @@
+{
+  "extractor": "gemini",
+  "documents": 300,
+  "fields_scored": 6457,
+  "field_accuracy_overall": 0.9376,
+  "field_accuracy_digital_pdf_O3": 0.9458,
+  "field_accuracy_scanned_O3": 0.9125,
+  "by_variant": {
+    "pdf": 0.9458,
+    "scan": 0.9119,
+    "photo": 0.9137,
+    "xlsx": 1.0
+  },
+  "field_accuracy_pdf_and_images": 0.9321,
+  "by_language": {
+    "en": 0.9563,
+    "ar": 0.913,
+    "bi": 0.8983
+  },
+  "by_field": {
+    "buyer_name": 0.9967,
+    "buyer_trn": 0.9767,
+    "document_type": 1.0,
+    "due_date": 1.0,
+    "invoice_number": 0.9933,
+    "issue_date": 1.0,
+    "line_count": 1.0,
+    "line_total": 0.6591,
+    "quantity": 1.0,
+    "seller_name": 0.9967,
+    "seller_trn": 0.9767,
+    "total_excl_vat": 0.9767,
+    "total_incl_vat": 0.9667,
+    "unit_price": 0.9723,
+    "vat_amount": 0.97
+  },
+  "documents_fully_correct": 0.61,
+  "mean_seconds_per_document": 0.01,
+  "mean_seconds_per_api_call": 5.66,
+  "timed_calls": 263,
+  "model": "gemini-3.5-flash-lite",
+  "pdf_and_image_documents_available": 275,
+  "pdf_and_image_documents_scored": 275,
+  "models_tried": {
+    "gemini-3.5-flash-lite": 275
+  },
+  "line_total_rule": {
+    "line_totals_converted": 306,
+    "field_accuracy_overall": 0.985,
+    "field_accuracy_digital_pdf_O3": 1.0,
+    "field_accuracy_scanned_O3": 0.9604,
+    "field_accuracy_pdf_and_images": 0.9837,
+    "by_language": {
+      "en": 0.9991,
+      "ar": 0.9482,
+      "bi": 0.9773
+    },
+    "by_field": {
+      "buyer_name": 0.9967,
+      "buyer_trn": 0.9767,
+      "document_type": 1.0,
+      "due_date": 1.0,
+      "invoice_number": 0.9933,
+      "issue_date": 1.0,
+      "line_count": 1.0,
+      "line_total": 0.9733,
+      "quantity": 1.0,
+      "seller_name": 0.9967,
+      "seller_trn": 0.9767,
+      "total_excl_vat": 0.9767,
+      "total_incl_vat": 0.9667,
+      "unit_price": 0.9723,
+      "vat_amount": 0.97
+    },
+    "documents_fully_correct": 0.9167
+  }
+}
