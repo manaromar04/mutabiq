@@ -1,0 +1,19 @@
+Mutabiq - presentation invoices (demo business: Silver Dune Building Materials Trading)
+Log in as owner@mutabiq.demo / Mutabiq-2026. Click "Reset demo data" (bottom of the page) before you start.
+Upload each file with the Upload button on the Invoices page. Expected result:
+
+01_clean_bilingual.pdf                  Valid and approved automatically; XML can be downloaded
+02_clean_phone_photo.jpg                Valid and approved (AI reads a phone photo)
+03_clean_arabic.pdf                     Valid and approved (Arabic invoice, Eastern Arabic digits)
+04_clean_excel.xlsx                     Valid and approved (read directly, no AI); HS code warning only
+05_vat_wrong.pdf                        Needs review: VAT is not 5% (official rule + UAE-12)
+06_line_total_wrong.pdf                 Needs review: a line total is not quantity x price (UAE-11)
+07_customer_trn_missing.jpg             Needs review: customer TRN missing (UAE-02)
+08_customer_trn_14_digits.pdf           Needs review: customer TRN has 14 digits (UAE-03)
+09_customer_trn_wrong_format.pdf        Needs review: customer TRN does not end in 03 (UAE-03)
+10_total_does_not_add_up_scan.jpg       Needs review: total incl. VAT does not add up (UAE-13)
+11_due_date_before_issue_scan.jpg       Needs review: due date before issue date (UAE-10) - fix it live, then Approve
+12_unusually_large_quantity.pdf         Needs review: unusual amount (machine learning, Isolation Forest)
+13_duplicate_of_earlier_invoice_scan.jpg Needs review: duplicate of an invoice already uploaded
+14_credit_note.pdf                      Valid tax credit note (type 381) linked to the original invoice
+Tip: uploading 01 a second time also shows duplicate detection.
