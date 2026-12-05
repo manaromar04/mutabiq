@@ -8,6 +8,7 @@ import hashlib
 import hmac
 import io
 import os
+import time
 import zipfile
 from collections import Counter
 from decimal import Decimal
@@ -32,7 +33,8 @@ ALLOWED = {".pdf", ".jpg", ".jpeg", ".png", ".xlsx"}
 MAX_BYTES = 10 * 1024 * 1024
 
 app = FastAPI(title="Mutabiq")
-app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY", "mutabiq-dev-secret"), https_only=False,
+app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY", "mutabiq-dev-secret"),
+                   https_only=bool(os.environ.get("RENDER")),   # secure cookie when served over HTTPS
                    same_site="lax", max_age=8 * 3600)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
@@ -113,11 +115,22 @@ def login_page(request: Request):
     return render(request, "login.html", demo=os.environ.get("MUTABIQ_DEMO", "1") == "1")
 
 
+FAILED: dict[str, list[float]] = {}   # email -> times of recent failed logins
+MAX_FAILS, LOCK_SECONDS = 5, 300
+
+
 @app.post("/login")
 def login(request: Request, email: str = Form(...), password: str = Form(...), db=Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == email.strip().lower()))
+    email = email.strip().lower()
+    now_t = time.time()
+    recent = [x for x in FAILED.get(email, []) if now_t - x < LOCK_SECONDS]
+    if len(recent) >= MAX_FAILS:
+        return render(request, "login.html", error="Too many failed attempts. Try again in 5 minutes.", demo=True)
+    user = db.scalar(select(User).where(User.email == email))
     if not user or not check_password(password, user.password_hash):
+        FAILED[email] = recent + [now_t]
         return render(request, "login.html", error="Wrong email or password.", demo=True)
+    FAILED.pop(email, None)
     request.session["uid"] = user.id
     service.audit(db, user.business_id, user.id, "user", user.id, "login")
     db.commit()
