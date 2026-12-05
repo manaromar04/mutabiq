@@ -102,6 +102,8 @@ def startup():
     init_db()
     from app.web.seed import seed_if_empty
     seed_if_empty()
+    from evaluation.remote_run import start_if_requested
+    start_if_requested()
 
 
 # ------------------------------------------------------------------ auth
