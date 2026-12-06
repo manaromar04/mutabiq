@@ -5,7 +5,7 @@ Upload each file with the Upload button on the Invoices page. Expected result:
 01_clean_bilingual.pdf                  Valid and approved automatically; XML can be downloaded
 02_clean_phone_photo.jpg                Valid and approved (AI reads a phone photo)
 03_clean_arabic.pdf                     Valid and approved (Arabic invoice, Eastern Arabic digits)
-04_clean_excel.xlsx                     Valid and approved (read directly, no AI); HS code warning only
+04_clean_excel.xlsx                     Valid and approved (read directly, no AI)
 05_vat_wrong.pdf                        Needs review: VAT is not 5% (official rule + UAE-12)
 06_line_total_wrong.pdf                 Needs review: a line total is not quantity x price (UAE-11)
 07_customer_trn_missing.jpg             Needs review: customer TRN missing (UAE-02)
@@ -17,3 +17,5 @@ Upload each file with the Upload button on the Invoices page. Expected result:
 13_duplicate_of_earlier_invoice_scan.jpg Needs review: duplicate of an invoice already uploaded
 14_credit_note.pdf                      Valid tax credit note (type 381) linked to the original invoice
 Tip: uploading 01 a second time also shows duplicate detection.
+HS codes: the invoices do not print HS codes. Mutabiq fills them from the product list in Business profile
+(scroll down on that page to show it), so no HS warning appears for these invoices.
