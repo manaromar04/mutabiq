@@ -15,8 +15,13 @@ T = {
     "total_excl_vat": ("Total excl. VAT", "الإجمالي بدون الضريبة"),
     "vat_amount": ("VAT (5%)", "ضريبة القيمة المضافة (5%)"),
     "total_incl_vat": ("Total incl. VAT", "الإجمالي شامل الضريبة"),
-    "profile_note": ("Trade licence, bank details and missing due dates are filled from your business profile.",
-                     "تُعبأ الرخصة التجارية والبيانات البنكية وتواريخ الاستحقاق الناقصة من ملف المنشأة."),
+    "profile_note": ("Trade licence, bank details, missing due dates and the HS or service code of each item are filled "
+                     "from your business profile and product list.",
+                     "تُعبأ الرخصة التجارية والبيانات البنكية وتواريخ الاستحقاق الناقصة ورمز HS أو رمز الخدمة لكل صنف من ملف المنشأة وقائمة المنتجات."),
+    "products": ("Products and services", "المنتجات والخدمات"),
+    "products_note": ("PINT AE needs an HS code for goods and a service code for services. Codes are taken from this list "
+                      "when an invoice line matches a product name in English or Arabic.",
+                      "يتطلب PINT AE رمز HS للسلع ورمز خدمة للخدمات، ويؤخذ الرمز من هذه القائمة عندما يطابق بند الفاتورة اسم المنتج بالعربية أو الإنجليزية."),
     "app_tagline": ("E-invoicing compliance for UAE SMEs", "الامتثال للفوترة الإلكترونية للمنشآت الصغيرة والمتوسطة"),
     "invoices": ("Invoices", "الفواتير"),
     "review_queue": ("Review queue", "قائمة المراجعة"),

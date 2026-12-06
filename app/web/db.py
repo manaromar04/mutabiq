@@ -41,11 +41,24 @@ class Business(Base):
     street: Mapped[str] = mapped_column(String(200), default="")
     city: Mapped[str] = mapped_column(String(100), default="")
     default_payment_terms: Mapped[str] = mapped_column(String(40), default="Due on receipt")
+    products: Mapped[list["Product"]] = relationship(order_by="Product.name")
 
     def profile(self) -> dict:
         return {"trn": self.trn, "trade_license": self.trade_license, "iban": self.iban, "emirate": self.emirate,
                 "legal_name_en": self.legal_name, "default_payment_terms": self.default_payment_terms,
-                "street": self.street, "city": self.city}
+                "street": self.street, "city": self.city,
+                "products": [{"name": p.name, "name_ar": p.name_ar, "kind": p.kind, "code": p.code} for p in self.products]}
+
+
+class Product(Base):
+    """The business's product and service list: the HS code or service code of each item, entered once."""
+    __tablename__ = "products"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"))
+    name: Mapped[str] = mapped_column(String(200))
+    name_ar: Mapped[str] = mapped_column(String(200), default="")
+    kind: Mapped[str] = mapped_column(String(1), default="G")      # G goods, S services
+    code: Mapped[str] = mapped_column(String(20))                   # HS code for goods, service code for services
 
 
 class User(Base):

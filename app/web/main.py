@@ -8,6 +8,7 @@ import hashlib
 import hmac
 import io
 import os
+import re
 import time
 import zipfile
 from collections import Counter
@@ -100,8 +101,10 @@ def render(request, name, user=None, **ctx):
 @app.on_event("startup")
 def startup():
     init_db()
-    from app.web.seed import seed_if_empty
+    from app.web.seed import ensure_products, seed_if_empty
     seed_if_empty()
+    if os.environ.get("MUTABIQ_DEMO", "1") == "1":
+        ensure_products()
     from app.web import answer_cache
     answer_cache.restore()
     answer_cache.warm_samples()
@@ -254,11 +257,12 @@ def _sheet_html(data: bytes) -> list[list[str]]:
 def review(invoice_id: int, request: Request, user: User = Depends(current_user), db=Depends(get_db)):
     row = own_invoice(db, user, invoice_id)
     inv = Invoice(**row.data)
-    flagged: dict[str, list[str]] = {}
+    flagged: dict[str, list[str]] = {}       # errors that block approval, shown in red next to the field
+    noted: dict[str, list[str]] = {}         # warnings, shown in amber
     for r in row.results:
         key = FIELD_OF.get(r.field) or (f"line{r.field.split('[')[1].split(']')[0]}" if r.field.startswith("lines[") else "")
         if key:
-            flagged.setdefault(key, []).append(r.message)
+            (flagged if r.severity == "fatal" else noted).setdefault(key, []).append(r.message)
     conf = {f.field_name: f.confidence for f in row.fields}
     sheet = _sheet_html(service.decrypt(row.document.content_encrypted)) if row.document and row.document.file_type == "xlsx" else None
     fatal = [r for r in row.results if r.severity == "fatal"]
@@ -266,7 +270,7 @@ def review(invoice_id: int, request: Request, user: User = Depends(current_user)
     queue = db.scalars(select(InvoiceRow.id).where(InvoiceRow.business_id == user.business_id,
                                                    InvoiceRow.status == "needs_review").order_by(InvoiceRow.id)).all()
     nxt = next((i for i in queue if i > row.id), None)
-    return render(request, "review.html", user, row=row, inv=inv, flagged=flagged, conf=conf, sheet=sheet,
+    return render(request, "review.html", user, row=row, inv=inv, flagged=flagged, noted=noted, conf=conf, sheet=sheet,
                   fatal=fatal, warnings=warnings, next_id=nxt, msg=request.query_params.get("msg", ""))
 
 
@@ -342,6 +346,17 @@ def reject(invoice_id: int, user: User = Depends(require("owner", "reviewer", "a
     service.audit(db, row.business_id, user.id, "invoice", row.id, "rejected")
     db.commit()
     return RedirectResponse("/", status_code=303)
+
+
+@app.post("/profile/products")
+def add_product(name: str = Form(...), name_ar: str = Form(""), kind: str = Form("G"), code: str = Form(...),
+                user: User = Depends(require("owner", "admin")), db=Depends(get_db)):
+    from app.web.db import Product
+    db.add(Product(business_id=user.business_id, name=name.strip(), name_ar=name_ar.strip(),
+                   kind="S" if kind == "S" else "G", code=re.sub(r"\D", "", code)))
+    service.audit(db, user.business_id, user.id, "business", user.business_id, "product added", name.strip())
+    db.commit()
+    return RedirectResponse("/profile", status_code=303)
 
 
 @app.post("/demo/reset")
