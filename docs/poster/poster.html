@@ -33,8 +33,9 @@ h1 .ar{font-size:36mm;color:var(--gold);font-weight:700}
 .kpi{padding:6mm 8mm}.kpi+.kpi{border-left:.4mm solid var(--line)}
 .kpi .n{font-family:Fraunces;font-weight:800;font-size:24mm;line-height:1;color:var(--green)}
 .kpi .n sup{font-size:.5em;vertical-align:.55em}.kpi .n small{font-size:.55em;color:var(--gold)}
+p,.kpi .l,.step p,.legend span,.tag{text-wrap:balance}
 .kpi .l{font-weight:600;font-size:7.4mm;line-height:1.22;margin-top:2.5mm}
-main{flex:1;padding:14mm 24mm 12mm;display:flex;flex-direction:column;gap:15mm}
+main{flex:1;padding:12mm 24mm 8mm;display:flex;flex-direction:column;gap:11mm}
 h2{font-family:Fraunces;font-weight:800;font-size:14mm;line-height:1;color:var(--forest);margin-bottom:5mm}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16mm}
 .prob{display:flex;gap:7mm;align-items:flex-start}
@@ -64,8 +65,10 @@ h2{font-family:Fraunces;font-weight:800;font-size:14mm;line-height:1;color:var(-
 .results{display:grid;grid-template-columns:1fr 1fr;gap:12mm}
 .card{background:#fff;border:.4mm solid var(--line);border-radius:5mm;padding:7mm 8mm 6mm}
 .card h4{font-weight:600;font-size:7.6mm;margin-bottom:4mm}
-.card svg{width:100%;display:block}
+.card svg{width:100%;height:100mm;display:block}
 svg text{font-family:Plex}
+.close p{font-size:7.2mm}
+.close h2{font-size:12mm;margin-bottom:3.5mm}
 .sub{font-size:7mm;color:var(--mute);margin:-2mm 0 6mm}
 footer{flex:none;margin-top:auto;background:var(--forest);color:#D5E2DA;padding:8mm 24mm;display:flex;align-items:center;gap:12mm;font-size:6.4mm;line-height:1.45}
 footer .t{flex:1}footer b{color:var(--gold);font-weight:600}
@@ -76,78 +79,82 @@ footer .gq img{width:30mm;background:#fff;padding:1.5mm;border-radius:2mm}
  <div class="hrow">
   <div class="logo"><img src="logo_ajman.png" alt="Ajman University"></div>
   <div class="ttl"><h1>Mutabiq <span class="ar">مطابق</span></h1>
-   <div class="tag">Turning the invoices UAE SMEs already make into compliant <span style="white-space:nowrap">e-invoices</span></div></div>
-  <div class="qr"><img src="qr_demo.png" alt=""><b>Try the live demo</b></div>
+   <div class="tag">AI-assisted PINT&nbsp;AE e-invoicing compliance for UAE SMEs</div></div>
+  <div class="qr"><img src="qr_demo.png" alt=""><b>Live demo</b></div>
  </div>
  <div class="people">
-  <div><small>Student</small><strong>Manar Nabeeh Yousef Omar</strong><em>202311439</em></div>
+  <div><small>Student</small><strong>Manar Nabeeh Yousef Omar</strong><em>ID 202311439</em></div>
   <div><small>Supervisor</small><strong>Dr. Elfadil Abdalla Mohamed Abdalla</strong><em>Ajman University</em></div>
   <div><small>Programme</small><strong>Information Systems</strong><em>E-Business Management</em></div>
  </div>
 </header>
 <section class="kpis">
- <div class="kpi"><div class="n">94.6<sup>%</sup></div><div class="l">of invoice fields read correctly</div></div>
- <div class="kpi"><div class="n">62<small>/62</small></div><div class="l">compliance errors caught</div></div>
- <div class="kpi"><div class="n">0.90</div><div class="l">precision on duplicates and unusual amounts</div></div>
- <div class="kpi"><div class="n">84<sup>%</sup></div><div class="l">less time than typing by hand</div></div>
+ <div class="kpi"><div class="n">94.6<sup>%</sup></div><div class="l">Field extraction accuracy, digital invoices</div></div>
+ <div class="kpi"><div class="n">62<small>/62</small></div><div class="l">Compliance errors detected</div></div>
+ <div class="kpi"><div class="n">0.90</div><div class="l">Anomaly detection precision</div></div>
+ <div class="kpi"><div class="n">84<sup>%</sup></div><div class="l">Reduction in processing time</div></div>
 </section>
 <main>
  <section class="two">
   <div><h2>The problem</h2>
    <div class="prob"><div class="date"><div class="m">From</div><div class="d">1 July</div><div class="m">2027</div></div>
-   <p>UAE businesses under AED&nbsp;50M must send invoices as structured <b>PINT&nbsp;AE e-invoices</b>. Most SMEs still invoice from Word, Excel or paper.</p></div>
+   <p>UAE businesses with revenue below AED&nbsp;50&nbsp;million must issue B2B invoices as structured <b>PINT&nbsp;AE <span style="white-space:nowrap">e-invoices</span></b>. Most SMEs still produce invoices in Word, Excel or on paper.</p></div>
   </div>
   <div><h2>The solution</h2>
-   <p class="sol">Mutabiq <b>reads</b> the invoices a business already has, <b>checks</b> them against the official rules, <b>explains</b> every problem in plain language, and releases nothing until a person approves it.</p>
+   <p class="sol">Mutabiq <b>extracts</b> data from existing invoices, <b>validates</b> it against the official PINT&nbsp;AE rules, <b>explains</b> each issue in plain language and releases the e-invoice only after <b>human approval</b>.</p>
   </div>
  </section>
  <section class="pipe"><h2>How it works</h2>
   <div class="steps">
-   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div><h3>Upload</h3><p>PDF, scan, photo or Excel</p></div>
-   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></div><h3>Read</h3><p>Gemini AI, Arabic and English</p></div>
-   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13h3"/></svg></div><h3>Complete</h3><p>Missing details from the business profile</p></div>
-   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Validate</h3><p>Official PINT AE rules + 20 UAE checks</p></div>
-   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v3M11 13.5v.5"/></svg></div><h3>Detect</h3><p>Duplicates and unusual amounts</p></div>
-   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4M9 14l2 2 4-4"/></svg></div><h3>Approve</h3><p>A person signs off, the XML is released</p></div>
+   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div><h3>Upload</h3><p>PDF, scan, photo or Excel files</p></div>
+   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></div><h3>Extract</h3><p>AI reads Arabic and English invoice fields</p></div>
+   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13h3"/></svg></div><h3>Enrich</h3><p>Business profile supplies missing details</p></div>
+   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Validate</h3><p>PINT AE 1.0.4 rules and 20 UAE checks</p></div>
+   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v3M11 13.5v.5"/></svg></div><h3>Detect</h3><p>Duplicate and unusual invoices flagged</p></div>
+   <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4M9 14l2 2 4-4"/></svg></div><h3>Approve</h3><p>Reviewer approval before XML export</p></div>
   </div>
  </section>
  <section class="view">
   <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="crop_review.png" alt="">
    <div class="pin" style="left:1.5%;top:4%">1</div><div class="pin" style="left:46%;top:4%">2</div><div class="pin" style="left:46%;top:88%">3</div></div>
-  <div><h2>What the reviewer sees</h2>
+  <div><h2>Review interface</h2>
    <ul class="legend">
-    <li><span class="pin">1</span><span>The original invoice, here a scan, next to what was read</span></li>
-    <li><span class="pin">2</span><span>Every issue explained in one sentence</span></li>
-    <li><span class="pin">3</span><span>The wrong field marked, with the correct total</span></li>
+    <li><span class="pin">1</span><span>Original document shown alongside the extracted data</span></li>
+    <li><span class="pin">2</span><span>Each issue stated with its rule reference and the required fix</span></li>
+    <li><span class="pin">3</span><span>Incorrect values highlighted with the expected figure</span></li>
    </ul></div>
  </section>
- <section><h2>Results</h2><div class="sub">Tested on 312 synthetic invoices and credit notes with 83 planted errors</div>
+ <section><h2>Results</h2><div class="sub">All six project objectives were achieved</div>
   <div class="results">
-   <div class="card"><h4>Invoice fields read correctly</h4>
+   <div class="card"><h4>Field extraction accuracy</h4>
     <svg viewBox="0 0 300 150">
      <line x1="0" y1="128" x2="300" y2="128" stroke="#C9C2AE"/>
      <rect x="20" y="94" width="58" height="34" rx="3" fill="#B9C2BD"/><text x="49" y="87" text-anchor="middle" font-size="12" font-weight="600" fill="#15241E">29.5%</text>
      <rect x="84" y="20" width="58" height="108" rx="3" fill="#0F6B4A"/><text x="113" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="#0F6B4A">94.6%</text>
      <rect x="160" y="96" width="58" height="32" rx="3" fill="#B9C2BD"/><text x="189" y="89" text-anchor="middle" font-size="12" font-weight="600" fill="#15241E">27.4%</text>
      <rect x="224" y="24" width="58" height="104" rx="3" fill="#0F6B4A"/><text x="253" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#0F6B4A">91.2%</text>
-     <text x="81" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="#15241E">Digital PDF</text>
-     <text x="221" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="#15241E">Scan or photo</text>
+     <text x="81" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="#15241E">Digital invoices</text>
+     <text x="221" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="#15241E">Scanned and photographed</text>
     </svg>
-    <div style="display:flex;gap:8mm;font-size:6mm;margin-top:3mm"><span><i style="display:inline-block;width:5mm;height:5mm;background:#B9C2BD;border-radius:1mm;margin-right:2mm"></i>Standard OCR</span><span><i style="display:inline-block;width:5mm;height:5mm;background:#0F6B4A;border-radius:1mm;margin-right:2mm"></i>Mutabiq (Gemini)</span></div>
+    <div style="display:flex;gap:8mm;font-size:6mm;margin-top:3mm"><span><i style="display:inline-block;width:5mm;height:5mm;background:#B9C2BD;border-radius:1mm;margin-right:2mm"></i>Tesseract OCR (baseline)</span><span><i style="display:inline-block;width:5mm;height:5mm;background:#0F6B4A;border-radius:1mm;margin-right:2mm"></i>Mutabiq (Gemini)</span></div>
    </div>
-   <div class="card"><h4>Planted errors caught</h4><svg viewBox="0 0 300 150" id="types"></svg></div>
+   <div class="card"><h4>Planted errors detected</h4><svg viewBox="0 0 300 150" id="types"></svg></div>
   </div>
+ </section>
+ <section class="two close">
+  <div><h2>Methodology</h2><p>Design Science Research in two-week sprints. The system was evaluated on 312 synthetic bilingual invoices and credit notes containing 83 planted errors, against a measurable target for each objective.</p></div>
+  <div><h2>Conclusion</h2><p class="sol">Combining official rule validation with AI extraction and a brief human review gives SMEs a practical route to compliance ahead of the 2027 mandate.</p></div>
  </section>
 </main>
 <footer>
- <div class="t"><b>Built with</b> Python · FastAPI · Gemini · PINT AE Schematron · scikit-learn · PostgreSQL · Docker<br>All results use synthetic data. No real company invoices were used.</div>
+ <div class="t"><b>Technology stack</b> Python · FastAPI · Google Gemini · PINT AE Schematron · scikit-learn · PostgreSQL · Docker<br>All results are based on synthetic data. No real company invoices were used.</div>
  <div class="gq"><img src="qr_github.png" alt=""><span>Source code<br><b>github.com/manaromar04</b></span></div>
 </footer>
 </div>
 <script>
-const d=[["Customer TRN errors",27,27],["VAT and total errors",27,27],["Due date before issue",8,8],["Duplicate invoices",12,12],["Unusually large amounts",6,9]];
-let h='';const x0=128,w=128,row=29;
+const d=[["Invalid or missing customer TRN",27,27],["VAT and total miscalculations",27,27],["Due date before issue date",8,8],["Duplicate invoices",12,12],["Unusually large amounts",6,9]];
+let h='';const x0=160,w=100,row=29;
 d.forEach(([l,c,t],i)=>{const y=4+i*row;const col=c===t?'#0F6B4A':'#C9A227';
-h+=`<text x="${x0-6}" y="${y+14}" text-anchor="end" font-size="11" fill="#15241E">${l}</text><rect x="${x0}" y="${y+2}" width="${w}" height="17" rx="3" fill="#EEF2EF"/><rect x="${x0}" y="${y+2}" width="${w*c/t}" height="17" rx="3" fill="${col}"/><text x="${x0+w+5}" y="${y+15}" font-size="11.5" font-weight="700" fill="#15241E">${c}/${t}</text>`});
+h+=`<text x="${x0-6}" y="${y+14}" text-anchor="end" font-size="10.5" fill="#15241E">${l}</text><rect x="${x0}" y="${y+2}" width="${w}" height="17" rx="3" fill="#EEF2EF"/><rect x="${x0}" y="${y+2}" width="${w*c/t}" height="17" rx="3" fill="${col}"/><text x="${x0+w+5}" y="${y+15}" font-size="11.5" font-weight="700" fill="#15241E">${c}/${t}</text>`});
 document.getElementById('types').innerHTML=h;
 </script></body></html>
