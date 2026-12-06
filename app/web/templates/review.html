@@ -1,11 +1,12 @@
 {% extends "base.html" %}{% block title %}{{ row.invoice_number }}{% endblock %}
 {% macro field(name, label, value, flagkey=None) -%}
 {% set fk = flagkey or name %}{% set c = conf.get(name) %}
-<div class="f {{ 'err' if flagged.get(fk) }}">
+<div class="f {{ 'err' if flagged.get(fk) else ('note' if noted.get(fk)) }}">
   <label for="{{ name }}">{{ label }}</label>
   <input type="text" id="{{ name }}" name="{{ name }}" value="{{ value if value is not none else '' }}">
   <span class="conf {{ 'low' if c is not none and c < 0.85 }}">{% if c is not none %}{{ (c*100)|round|int }}%{% endif %}</span>
   {% for m in flagged.get(fk, []) %}<div class="msg">{{ m }}</div>{% endfor %}
+  {% for m in noted.get(fk, []) %}<div class="msg note">{{ m }}</div>{% endfor %}
 </div>
 {%- endmacro %}
 {% block body %}
@@ -53,7 +54,7 @@
       <div style="overflow:auto"><table class="lines">
         <tr><th>#</th><th>{{ t('description') }}</th><th class="num">{{ t('qty') }}</th><th class="num">{{ t('unit_price') }}</th><th class="num">{{ t('line_total') }}</th></tr>
         {% for l in inv.lines %}{% set i = loop.index %}
-        <tr class="{{ 'err' if flagged.get('line' ~ i) }}">
+        <tr class="{{ 'err' if flagged.get('line' ~ i) else ('note' if noted.get('line' ~ i)) }}">
           <td>{{ i }}</td>
           <td><input type="text" name="line_{{ i }}_description" value="{{ l.description }}"></td>
           <td><input type="text" name="line_{{ i }}_qty" value="{{ l.quantity }}" size="5"></td>
@@ -61,6 +62,7 @@
           <td><input type="text" name="line_{{ i }}_total" value="{{ l.stated_net if l.stated_net is not none else l.net }}" size="9"></td>
         </tr>
         {% for m in flagged.get('line' ~ i, []) %}<tr class="err"><td></td><td colspan="4" style="color:var(--red);font-size:13px">{{ m }}</td></tr>{% endfor %}
+        {% for m in noted.get('line' ~ i, []) %}<tr class="note"><td></td><td colspan="4" class="note-msg">{{ m }}</td></tr>{% endfor %}
         {% endfor %}
       </table></div>
       <p class="muted">{{ t('profile_note') }}</p>

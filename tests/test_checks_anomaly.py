@@ -80,3 +80,15 @@ def test_line_total_including_vat_is_read_as_net():
     inv, _ = build_invoice(raw)
     assert inv.lines[0].stated_net is None          # 210 = 200 + 5% VAT, so it is the gross total, not an error
     assert inv.lines[1].stated_net == D("35.00")    # a real mistake (3 x 10 = 30) is still kept and flagged
+
+
+def test_item_codes_filled_from_product_list():
+    from app.profile import apply_profile
+    inv = sample_invoice()
+    for l in inv.lines:
+        l.hs_code = l.service_code = None
+    inv.lines[0].description = "زيت محرك 4 -30W5 لتر"      # Arabic read back with the numbers reordered
+    products = [{"name": "Engine oil 5W-30 4 L", "name_ar": "زيت محرك 5W-30 4 لتر", "kind": "G", "code": "271019"}]
+    filled = apply_profile(inv, {"products": products})
+    assert inv.lines[0].hs_code == "271019" and "lines.item_codes" in filled
+    assert all(not l.hs_code for l in inv.lines[1:])            # no guess for items that are not in the list

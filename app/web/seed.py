@@ -93,3 +93,18 @@ def seed_if_empty():
 def sample_path(doc_id: str) -> Path:
     g = _gt(doc_id)
     return DATA / "documents" / g["file"]
+
+
+def ensure_products():
+    """Demo only: gives each demo business a product list with HS and service codes if it has none yet.
+    The demo businesses sell from the synthetic catalogue, so the list is that catalogue."""
+    from data_generator import catalog as C
+    from app.web.db import Business, Product, SessionLocal
+    with SessionLocal() as db:
+        for biz in db.query(Business).all():
+            if biz.products:
+                continue
+            for items, kind in ((C.GOODS, "G"), (C.SERVICES, "S")):
+                for en, ar, code, _, _ in items:
+                    db.add(Product(business_id=biz.id, name=en, name_ar=ar, kind=kind, code=code))
+        db.commit()

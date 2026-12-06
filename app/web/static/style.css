@@ -83,3 +83,9 @@ input[type=text], input[type=email], input[type=password], select { width: 100%;
 .filters .search input{padding:6px 10px;border:1px solid var(--line,#d6dbd8);border-radius:8px;min-width:240px;font:inherit}
 
 .demo-reset{text-align:center;padding:24px 0 32px}.demo-reset button{background:none;border:0;color:#8a948f;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+
+/* warnings: amber, so only errors that block approval are red */
+.f.note input { border: 2px solid #D9B44A; background: #FFFCF2; }
+.f .msg.note { color: #7A5B00; }
+.lines tr.note td { background: #FFFBEF; }
+.lines .note-msg { color: #7A5B00; font-size: 13px; }
