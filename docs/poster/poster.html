@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mutabiq poster</title>
+<style>
+@font-face{font-family:Fraunces;font-weight:600;src:url(fonts/fontsource-fraunces-5.3.1/files/fraunces-latin-600-normal.woff2)}
+@font-face{font-family:Fraunces;font-weight:800;src:url(fonts/fontsource-fraunces-5.3.1/files/fraunces-latin-800-normal.woff2)}
+@font-face{font-family:Fraunces;font-weight:400;font-style:italic;src:url(fonts/fontsource-fraunces-5.3.1/files/fraunces-latin-400-italic.woff2)}
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/fontsource-ibm-plex-sans-5.3.1/files/ibm-plex-sans-latin-400-normal.woff2)}
+@font-face{font-family:Plex;font-weight:500;src:url(fonts/fontsource-ibm-plex-sans-5.3.1/files/ibm-plex-sans-latin-500-normal.woff2)}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/fontsource-ibm-plex-sans-5.3.1/files/ibm-plex-sans-latin-600-normal.woff2)}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/fontsource-ibm-plex-sans-5.3.1/files/ibm-plex-sans-latin-700-normal.woff2)}
+@font-face{font-family:PlexAr;font-weight:600;src:url(fonts/fontsource-ibm-plex-sans-arabic-5.3.1/files/ibm-plex-sans-arabic-arabic-600-normal.woff2)}
+@font-face{font-family:PlexAr;font-weight:700;src:url(fonts/fontsource-ibm-plex-sans-arabic-5.3.1/files/ibm-plex-sans-arabic-arabic-700-normal.woff2)}
+@font-face{font-family:Mono;font-weight:500;src:url(fonts/fontsource-ibm-plex-mono-5.3.2/files/ibm-plex-mono-latin-500-normal.woff2)}
+@page{size:594mm 841mm;margin:0}
+:root{--forest:#0B3D2E;--green:#0F6B4A;--mint:#E3EFE8;--gold:#C9A227;--goldl:#F3E7BF;--cream:#F7F4EC;--ink:#15241E;--mute:#5B6B64;--line:#D9D3C2;--red:#B3261E;--amber:#B7791F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:594mm}
+body{font-family:Plex,PlexAr,sans-serif;color:var(--ink);background:var(--cream);font-size:6.1mm;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:594mm;height:841mm;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.ar{font-family:PlexAr;direction:rtl}
+.mono{font-family:Mono}
+
+/* header */
+header{flex:none;background:var(--forest);color:#fff;padding:10mm 22mm 0;position:relative}
+header .wm{position:absolute;right:-12mm;top:-30mm;font-family:PlexAr;font-weight:700;font-size:150mm;color:rgba(255,255,255,.045);line-height:1}
+header .rule{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 11.5mm,rgba(201,162,39,.08) 11.5mm 11.8mm)}
+.hrow{display:flex;align-items:center;gap:14mm;position:relative}
+.logo{background:#fff;border-radius:5mm;padding:4mm 5mm;width:52mm;flex:none}
+.logo img{width:100%;display:block}
+.ttl{flex:1}
+.kicker{font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-size:5.2mm;margin-bottom:2mm}
+h1{font-family:Fraunces;font-weight:800;font-size:40mm;line-height:.92;letter-spacing:-.01em;display:flex;align-items:baseline;gap:9mm}
+h1 .ar{font-size:31mm;color:var(--gold);font-weight:700}
+.tag{font-family:Fraunces;font-style:italic;font-size:10mm;line-height:1.18;margin-top:4mm;color:#E8EFE9;max-width:330mm}
+.qr{flex:none;width:52mm;text-align:center;background:#fff;color:var(--forest);border-radius:5mm;padding:3.5mm 3.5mm 3mm}
+.qr img{width:100%;display:block}
+.qr b{display:block;font-size:5mm;margin-top:1mm}
+.qr span{white-space:nowrap;font-size:3.3mm;color:var(--mute)}
+.people{display:flex;margin-top:8mm;border-top:.5mm solid rgba(201,162,39,.55);position:relative}
+.people div{flex:1;padding:3.5mm 0 4.5mm}
+.people div+div{padding-left:8mm;border-left:.4mm solid rgba(255,255,255,.18)}
+.people small{display:block;text-transform:uppercase;letter-spacing:.2em;font-size:3.6mm;color:var(--gold);font-weight:600;margin-bottom:1mm}
+.people strong{font-size:6.3mm;font-weight:600}
+.people em{font-style:normal;color:#BFD3C8;font-size:5.2mm;display:block}
+
+/* kpis */
+.kpis{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 22mm;transform:translateY(-0mm);background:#fff;border:.4mm solid var(--line);border-top:none;border-radius:0 0 6mm 6mm}
+.kpi{padding:5.5mm 8mm 5.5mm}
+.kpi+.kpi{border-left:.4mm solid var(--line)}
+.kpi .n{font-family:Fraunces;font-weight:800;font-size:20mm;line-height:1;color:var(--green);letter-spacing:-.02em}
+.kpi .n sup{font-size:.5em;vertical-align:.55em;margin-left:.5mm}
+.kpi .n small{font-size:.55em;color:var(--gold)}
+.kpi .l{font-weight:600;font-size:5.6mm;margin-top:2.5mm;line-height:1.25}
+.kpi .s{font-size:4.3mm;color:var(--mute);margin-top:1.5mm;line-height:1.3}
+.kpi .obj{display:inline-block;font-family:Plex;font-weight:600;font-size:3.6mm;background:var(--mint);color:var(--green);padding:.6mm 2mm;border-radius:1.5mm;margin-bottom:3mm}
+
+main{flex:1 0 auto;padding:9mm 22mm 0;display:flex;flex-direction:column;gap:7.5mm}
+h2{font-family:Fraunces;font-weight:800;font-size:12mm;line-height:1;color:var(--forest);display:flex;align-items:center;gap:4mm;margin-bottom:4mm}
+h2 i{font-style:normal;font-family:Mono;font-weight:500;font-size:4.6mm;color:#fff;background:var(--gold);border-radius:50%;width:9mm;height:9mm;display:inline-flex;align-items:center;justify-content:center;flex:none}
+p{margin-bottom:2.6mm}
+b{font-weight:600}
+.row{display:grid;gap:12mm}
+
+/* problem */
+.problem{grid-template-columns:1.08fr 1fr}
+.deadline{display:flex;gap:6mm;align-items:stretch;margin:4mm 0 5mm}
+.date{background:var(--forest);color:#fff;border-radius:4mm;padding:4mm 6mm;text-align:center;flex:none}
+.date .d{font-family:Fraunces;font-weight:800;font-size:17mm;line-height:1;color:var(--gold)}
+.date .m{font-weight:600;font-size:5.4mm;letter-spacing:.12em;text-transform:uppercase}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:4mm;flex:1}
+.fact{background:#fff;border:.4mm solid var(--line);border-radius:3.5mm;padding:3mm 4mm}
+.fact b{font-family:Fraunces;font-weight:800;font-size:9mm;color:var(--green);display:block;line-height:1.05}
+.fact span{font-size:4.3mm;color:var(--mute);line-height:1.25;display:block}
+.objs{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.objs li{display:grid;grid-template-columns:10mm 1fr 7mm;gap:3mm;align-items:center;background:#fff;border:.4mm solid var(--line);border-radius:3mm;padding:2.4mm 4mm;font-size:5.1mm;line-height:1.25}
+.objs .o{font-weight:700;color:var(--green);font-size:4.8mm}
+.objs .ok{width:7mm;height:7mm;border-radius:50%;background:var(--green);color:#fff;font-size:4.2mm;display:flex;align-items:center;justify-content:center}
+.objs small{color:var(--mute);font-size:4.2mm;display:block}
+
+/* pipeline */
+.pipe{background:var(--forest);color:#fff;border-radius:7mm;padding:8mm 10mm 7mm;position:relative}
+.pipe h2{color:#fff}
+.pipe .sub{position:absolute;right:10mm;top:10.5mm;font-size:4.6mm;color:#BFD3C8}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:0;position:relative}
+.step{padding:0 4mm;position:relative}
+.step+.step:before{content:"";position:absolute;left:-3mm;top:9mm;width:6mm;height:6mm;border-top:.9mm solid var(--gold);border-right:.9mm solid var(--gold);transform:rotate(45deg)}
+.ic{width:24mm;height:24mm;border-radius:50%;background:rgba(255,255,255,.07);border:.6mm solid rgba(201,162,39,.7);display:flex;align-items:center;justify-content:center;margin-bottom:4mm}
+.ic svg{width:12mm;height:12mm;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.step .k{font-family:Mono;font-size:3.8mm;color:var(--gold);letter-spacing:.1em}
+.step h3{font-family:Fraunces;font-weight:600;font-size:7.6mm;line-height:1.05;margin:.5mm 0 2mm}
+.step p{font-size:4.45mm;color:#D5E2DA;line-height:1.32;margin:0}
+.step p b{color:#fff}
+.guard{margin-top:6mm;display:flex;gap:4mm;flex-wrap:wrap}
+.chip{border:.4mm solid rgba(255,255,255,.28);border-radius:10mm;padding:1.4mm 4.5mm;font-size:4.3mm;color:#E8EFE9}
+.chip.g{background:var(--gold);color:var(--forest);border-color:var(--gold);font-weight:600}
+
+/* demo */
+.demo{grid-template-columns:1.18fr 1fr}
+.shot{background:#fff;border-radius:5mm;border:.4mm solid var(--line);overflow:hidden;position:relative;box-shadow:0 2.5mm 7mm rgba(11,61,46,.12)}
+.shot .bar{height:7mm;background:#ECE8DD;display:flex;gap:2mm;align-items:center;padding:0 3.5mm}
+.shot .bar i{width:2.6mm;height:2.6mm;border-radius:50%;background:#C9C2AE}
+.shot .bar span{margin-left:3mm;font-family:Mono;font-size:3.4mm;color:var(--mute)}
+.shot img{width:100%;display:block}
+.pin{position:absolute;width:10mm;height:10mm;border-radius:50%;background:var(--gold);color:var(--forest);font-weight:700;font-size:5mm;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.4mm rgba(201,162,39,.35)}
+.legend{list-style:none;display:grid;gap:2.6mm;margin-top:1mm}
+.legend li{display:grid;grid-template-columns:10mm 1fr;gap:3.5mm;font-size:4.9mm;line-height:1.3}
+.legend .pin{position:static;width:9mm;height:9mm;font-size:4.5mm}
+.small{font-size:4.2mm;color:var(--mute)}
+
+/* results */
+.results{grid-template-columns:1fr 1.12fr .86fr}
+.card{background:#fff;border:.4mm solid var(--line);border-radius:5mm;padding:5mm 6mm 4mm}
+.card h4{font-weight:600;font-size:5.6mm;line-height:1.2;margin-bottom:1mm}
+.card svg{height:92mm;display:block;margin:0 auto}
+.card .cap{font-size:4.1mm;color:var(--mute);margin-bottom:3mm;line-height:1.3}
+svg text{font-family:Plex}
+.note{font-size:3.9mm;color:var(--mute);margin-top:2mm;line-height:1.3}
+.dataset{display:flex;gap:6mm;align-items:center;background:var(--goldl);border-radius:4mm;padding:3mm 6mm;font-size:5mm;margin-bottom:5mm}
+.dataset b{font-family:Fraunces;font-weight:800;font-size:8mm;color:var(--forest);margin-right:1.5mm}
+.dataset span+span{border-left:.4mm solid rgba(11,61,46,.25);padding-left:6mm}
+
+/* footer */
+.bottom{grid-template-columns:1.3fr 1.1fr 40mm;align-items:start}
+.stack{display:flex;flex-wrap:wrap;gap:2.6mm}
+.stack span{background:#fff;border:.4mm solid var(--line);border-radius:2.5mm;padding:1.2mm 3.5mm;font-size:4.4mm}
+.stack span b{color:var(--green)}
+ul.fw{list-style:none;display:grid;gap:2.2mm;font-size:4.8mm;line-height:1.3}
+ul.fw li{padding-left:6mm;position:relative}
+ul.fw li:before{content:"";position:absolute;left:0;top:2.2mm;width:2.6mm;height:2.6mm;background:var(--gold);transform:rotate(45deg)}
+.qrs{display:flex;gap:5mm}
+.qrs div{background:#fff;border:.4mm solid var(--line);border-radius:4mm;padding:2.5mm;text-align:center;flex:1}
+.qrs img{width:100%;display:block}
+.qrs b{font-size:4.3mm;display:block;margin-top:1mm;color:var(--forest)}
+.qrs span{font-size:3.2mm;color:var(--mute);display:block;line-height:1.25}
+footer{flex:none;margin-top:auto;background:var(--forest);color:#BFD3C8;font-size:4mm;padding:4.5mm 22mm;display:flex;justify-content:space-between}
+footer b{color:var(--gold)}
+</style></head>
+<body><div class="page">
+
+<header>
+  <div class="rule"></div><div class="wm">مطابق</div>
+  <div class="hrow">
+    <div class="logo"><img src="logo_ajman.png" alt="Ajman University"></div>
+    <div class="ttl">
+      <div class="kicker">Graduation Project · 2026</div>
+      <h1>Mutabiq <span class="ar">مطابق</span></h1>
+      <div class="tag">Turning the invoices UAE SMEs already make into compliant PINT&nbsp;AE <span style="white-space:nowrap">e-invoices</span>, before the July 2027 deadline</div>
+    </div>
+    <div class="qr"><img src="qr_demo.png" alt=""><b>Try the live demo</b><span>mutabiq-8y95.onrender.com</span></div>
+  </div>
+  <div class="people">
+    <div><small>Student</small><strong>Manar Nabeeh Yousef Omar</strong><em>ID 202311439</em></div>
+    <div><small>Supervisor</small><strong>Dr. Elfadil Abdalla Mohamed Abdalla</strong><em>Ajman University</em></div>
+    <div><small>Programme</small><strong>B.Sc. Information Systems</strong><em>E-Business Management</em></div>
+  </div>
+</header>
+
+<section class="kpis">
+  <div class="kpi"><div class="obj">O3 · target 90%</div><div class="n">94.6<sup>%</sup></div><div class="l">of fields read correctly from digital PDFs</div><div class="s">91.2% on scans and phone photos (target 80%). OCR baseline: 29.5%</div></div>
+  <div class="kpi"><div class="obj">O4 · target 95%</div><div class="n">62<small>/62</small></div><div class="l">planted rule errors caught</div><div class="s">The official PINT AE rules alone caught 54. Zero false alarms</div></div>
+  <div class="kpi"><div class="obj">O5 · target 0.80 / 0.85</div><div class="n">0.90</div><div class="l">precision on duplicates and unusual amounts</div><div class="s">Recall 0.857. All 12 duplicate invoices found</div></div>
+  <div class="kpi"><div class="obj">O6 · target 50%</div><div class="n">84<sup>%</sup></div><div class="l">less time than re-keying by hand</div><div class="s">166 s → 27 s per invoice (Keystroke-Level Model estimate)</div></div>
+</section>
+
+<main>
+<section class="row problem">
+  <div>
+    <h2><i>01</i>The problem</h2>
+    <div class="deadline">
+      <div class="date"><div class="m">From</div><div class="d">1 July</div><div class="m">2027</div></div>
+      <div class="facts">
+        <div class="fact"><b>&lt; AED 50M</b><span>revenue businesses must issue B2B invoices as structured e-invoices</span></div>
+        <div class="fact"><b>≈ 557,000</b><span>SMEs in the UAE (end of 2022)</span></div>
+        <div class="fact"><b>PINT AE</b><span>UBL 2.1 XML, sent through an Accredited Service Provider</span></div>
+        <div class="fact"><b>Word · Excel · paper</b><span>how most SMEs still invoice, in Arabic and English</span></div>
+      </div>
+    </div>
+    <p>Service providers expect clean structured data, but a small business has documents. Re-typing each invoice is slow and error-prone, and the official rules report problems in technical language an accountant can't act on.</p>
+  </div>
+  <div>
+    <h2><i>02</i>Aim &amp; objectives</h2>
+    <p style="font-size:5.1mm;margin-bottom:4mm">Design, build and evaluate a web system that reads existing invoices, validates them against PINT AE and flags anything suspicious before release.</p>
+    <ul class="objs">
+      <li><span class="o">O1</span><span>Analyse PINT AE &amp; UAE rules<small>30 of 30 official examples pass</small></span><span class="ok">✓</span></li>
+      <li><span class="o">O2</span><span>Synthetic bilingual dataset<small>312 documents with full ground truth</small></span><span class="ok">✓</span></li>
+      <li><span class="o">O3</span><span>Extract invoice fields<small>94.6% digital · 91.2% scanned</small></span><span class="ok">✓</span></li>
+      <li><span class="o">O4</span><span>Validate compliance<small>Official rules + 20 UAE checks</small></span><span class="ok">✓</span></li>
+      <li><span class="o">O5</span><span>Detect anomalies<small>Precision 0.90 · recall 0.857</small></span><span class="ok">✓</span></li>
+      <li><span class="o">O6</span><span>Save processing time<small>84% less (estimated)</small></span><span class="ok">✓</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="pipe">
+  <h2><i>03</i>How Mutabiq works</h2>
+  <div class="sub">Design Science Research · two-week sprints</div>
+  <div class="steps">
+    <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div><div class="k">STEP 1</div><h3>Upload</h3><p>PDF, scan, <b>phone photo</b> or Excel, several at once</p></div>
+    <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></div><div class="k">STEP 2</div><h3>Read</h3><p><b>Gemini</b> extracts fields in Arabic &amp; English; Tesseract OCR as fallback; Excel read directly</p></div>
+    <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13h3"/></svg></div><div class="k">STEP 3</div><h3>Complete</h3><p>Business profile fills address, licence, IBAN and <b>HS codes</b> from the product list</p></div>
+    <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="k">STEP 4</div><h3>Validate</h3><p>Official <b>PINT AE 1.0.4</b> Schematron rules + <b>20 UAE checks</b> in plain language</p></div>
+    <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v3M11 13.5v.5"/></svg></div><div class="k">STEP 5</div><h3>Detect</h3><p><b>Duplicates</b> and unusual amounts with an <b>Isolation Forest</b></p></div>
+    <div class="step"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4M9 14l2 2 4-4"/></svg></div><div class="k">STEP 6</div><h3>Review &amp; export</h3><p>A person approves, then Mutabiq releases <b>UBL 2.1 XML</b></p></div>
+  </div>
+  <div class="guard">
+    <span class="chip g">Nothing is released without a person approving it</span>
+    <span class="chip">English / العربية interface</span>
+    <span class="chip">Encrypted files</span>
+    <span class="chip">Role-based logins</span>
+    <span class="chip">Full audit trail</span>
+    <span class="chip">Readiness score</span>
+  </div>
+</section>
+
+<section class="row demo">
+  <div class="shot">
+    <div class="bar"><i></i><i></i><i></i><span>mutabiq-8y95.onrender.com / invoices / INV0042</span></div>
+    <img src="crop_review.png" alt="">
+    <div class="pin" style="left:1.5%;top:4%">1</div>
+    <div class="pin" style="left:46.5%;top:4%">2</div>
+    <div class="pin" style="left:46.5%;top:27%">3</div>
+    <div class="pin" style="left:46.5%;top:89%">4</div>
+  </div>
+  <div>
+    <h2><i>04</i>The reviewer's view</h2>
+    <ul class="legend">
+      <li><span class="pin">1</span><span><b>The original document</b> beside what was read, here a scanned invoice in Arabic and English</span></li>
+      <li><span class="pin">2</span><span><b>Every issue explained</b>: the official rule ID plus a sentence saying what to fix</span></li>
+      <li><span class="pin">3</span><span><b>Fields with AI confidence</b>, ready to correct and re-check</span></li>
+      <li><span class="pin">4</span><span><b>The exact problem</b>: “Total should be 1678.24 + 83.91 = 1762.15, but the invoice shows 1752.15”</span></li>
+    </ul>
+    <div class="shot" style="margin-top:4.5mm"><img src="crop_review_ar.png" alt=""></div>
+    <div class="small" style="margin-top:2mm">The same screen in Arabic, one click away</div>
+  </div>
+</section>
+
+<section>
+  <h2><i>05</i>Results</h2>
+  <div class="dataset">
+    <span><b>312</b>synthetic invoices &amp; credit notes</span>
+    <span><b>83</b>planted errors</span>
+    <span><b>120</b>scans &amp; photos</span>
+    <span><b>8</b>layouts + Excel</span>
+    <span><b>6.7 ms</b>to validate one invoice</span>
+  </div>
+  <div class="row results">
+    <div class="card">
+      <h4>Field accuracy (O3)</h4><div class="cap">Share of invoice fields read correctly, 275 PDFs and images</div>
+      <svg viewBox="0 6 300 186" width="100%">
+        <g font-size="9.5" fill="#5B6B64">
+          <line x1="34" y1="170" x2="295" y2="170" stroke="#C9C2AE" stroke-width="1"/>
+          <line x1="34" y1="122" x2="295" y2="122" stroke="#EAE5D8"/><text x="28" y="125" text-anchor="end">50%</text>
+          <line x1="34" y1="74" x2="295" y2="74" stroke="#EAE5D8"/><text x="28" y="77" text-anchor="end">100%</text>
+          <text x="28" y="173" text-anchor="end">0</text>
+        </g>
+        <!-- scale: 100% = 96px from y170 to y74 -->
+        <!-- Digital -->
+        <rect x="52" y="141.7" width="40" height="28.3" rx="3" fill="#B9C2BD"/>
+        <rect x="96" y="79.2" width="40" height="90.8" rx="3" fill="#0F6B4A"/>
+        <line x1="46" x2="142" y1="83.6" y2="83.6" stroke="#C9A227" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="72" y="136" text-anchor="middle" font-size="11" font-weight="600" fill="#15241E">29.5%</text>
+        <text x="116" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#0F6B4A">94.6%</text>
+        <text x="94" y="186" text-anchor="middle" font-size="11" font-weight="600" fill="#15241E">Digital PDF</text>
+        <!-- Scanned -->
+        <rect x="175" y="143.7" width="40" height="26.3" rx="3" fill="#B9C2BD"/>
+        <rect x="219" y="82.4" width="40" height="87.6" rx="3" fill="#0F6B4A"/>
+        <line x1="169" x2="265" y1="93.2" y2="93.2" stroke="#C9A227" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="195" y="138" text-anchor="middle" font-size="11" font-weight="600" fill="#15241E">27.4%</text>
+        <text x="239" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0F6B4A">91.2%</text>
+        <text x="217" y="186" text-anchor="middle" font-size="11" font-weight="600" fill="#15241E">Scan / photo</text>
+        <!-- legend -->
+        <g font-size="9.5" fill="#15241E">
+          <rect x="40" y="16" width="10" height="10" rx="2" fill="#B9C2BD"/><text x="54" y="25">Tesseract OCR</text>
+          <rect x="128" y="16" width="10" height="10" rx="2" fill="#0F6B4A"/><text x="142" y="25">Gemini</text>
+          <line x1="196" x2="214" y1="21" y2="21" stroke="#C9A227" stroke-width="2" stroke-dasharray="4 3"/><text x="218" y="25">Target</text>
+        </g>
+      </svg>
+      <div class="note">With a rule for VAT-inclusive line totals: 100% digital, 96.0% scanned.</div>
+    </div>
+
+    <div class="card">
+      <h4>Errors caught, by type (O4 + O5)</h4><div class="cap">Planted errors caught out of planted</div>
+      <svg viewBox="0 0 330 186" width="100%" id="types"></svg>
+      <div class="note">Large amounts that were only mildly unusual were the hardest to catch.</div>
+    </div>
+
+    <div class="card">
+      <h4>Time per invoice (O6)</h4><div class="cap">Seconds, manual re-keying vs Mutabiq</div>
+      <svg viewBox="0 20 230 194" width="100%">
+        <g font-size="10" fill="#15241E" font-weight="600">
+          <text x="0" y="36">Digital PDF</text>
+          <text x="0" y="110">Scan / photo</text>
+        </g>
+        <!-- scale: 170 s = 200px -->
+        <rect x="0" y="44" width="191.9" height="18" rx="3" fill="#B9C2BD"/><text x="186" y="57" text-anchor="end" font-size="10" fill="#15241E" font-weight="600">163 s</text>
+        <rect x="0" y="66" width="28.8" height="18" rx="3" fill="#0F6B4A"/><text x="33" y="79" font-size="10" fill="#0F6B4A" font-weight="700">24.5 s</text>
+        <rect x="0" y="118" width="199.1" height="18" rx="3" fill="#B9C2BD"/><text x="193" y="131" text-anchor="end" font-size="10" fill="#15241E" font-weight="600">169 s</text>
+        <rect x="0" y="140" width="36" height="18" rx="3" fill="#0F6B4A"/><text x="40" y="153" font-size="10" fill="#0F6B4A" font-weight="700">30.6 s</text>
+        <g font-size="9.5" fill="#15241E">
+          <rect x="0" y="182" width="10" height="10" rx="2" fill="#B9C2BD"/><text x="14" y="191">Manual</text>
+          <rect x="70" y="182" width="10" height="10" rx="2" fill="#0F6B4A"/><text x="84" y="191">Mutabiq</text>
+        </g>
+        <text x="0" y="210" font-size="9" fill="#5B6B64">85% and 82% less time</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="row bottom">
+  <div>
+    <h2><i>06</i>Built with</h2>
+    <div class="stack">
+      <span><b>Python</b> · FastAPI</span><span>Jinja2 · HTML/CSS</span><span><b>Gemini</b> API</span><span>Tesseract OCR</span>
+      <span>Schematron via <b>Saxon</b></span><span>scikit-learn</span><span><b>PostgreSQL</b> · Neon</span><span>Docker · Render</span><span>Fernet encryption</span><span>61 automated tests</span>
+    </div>
+  </div>
+  <div>
+    <h2><i>07</i>Next steps</h2>
+    <ul class="fw">
+      <li>Pilot with real SMEs and accountants</li>
+      <li>Send approved invoices straight to an ASP</li>
+      <li>Read incoming supplier invoices too</li>
+      <li>Option for a locally hosted model</li>
+    </ul>
+  </div>
+  <div class="qrs"><div><img src="qr_github.png" alt=""><b>Source code</b><span>github.com/<br>manaromar04/mutabiq</span></div></div>
+</section>
+</main>
+
+<footer><span><b>Mutabiq مطابق</b> · Capstone Project, Information Systems: E-Business Management</span><span>All results on synthetic data · no real company invoices were used</span><span>Live demo: mutabiq-8y95.onrender.com</span></footer>
+</div>
+
+<script>
+const data=[["Missing buyer TRN",9,9],["Buyer TRN too short",9,9],["Buyer TRN bad format",9,9],["VAT miscalculated",9,9],["Line total wrong",9,9],["Total doesn't add up",9,9],["Due date before issue",8,8],["Duplicate invoice",12,12],["Unusually large amount",6,9]];
+const s=document.getElementById('types');let h='';const x0=118,w=170,row=20;
+data.forEach(([l,c,t],i)=>{const y=6+i*row;const full=w*c/t;const color=c===t?'#0F6B4A':'#C9A227';
+h+=`<text x="${x0-6}" y="${y+12}" text-anchor="end" font-size="9.6" fill="#15241E">${l}</text>`;
+h+=`<rect x="${x0}" y="${y+1}" width="${w}" height="15" rx="3" fill="#EEF2EF"/>`;
+h+=`<rect x="${x0}" y="${y+1}" width="${full}" height="15" rx="3" fill="${color}"/>`;
+h+=`<text x="${x0+w+5}" y="${y+12.5}" font-size="10" font-weight="700" fill="#15241E">${c}/${t}</text>`;});
+s.innerHTML=h;
+</script>
+</body></html>
